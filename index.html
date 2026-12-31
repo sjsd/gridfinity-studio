@@ -340,6 +340,14 @@
             </details>
           </div>
 
+          <div class="flex items-center justify-between gap-2 pt-2 border-t ui-border text-[11px]">
+            <span class="ui-sub">Lagres automatisk lokalt</span>
+            <button type="button" id="btn-cfg-reset"
+              class="px-2 py-1 rounded border ui-border bg-[var(--content)] font-semibold hover:border-[var(--error)] hover:text-[var(--error)] cursor-pointer">
+              Tilbakestill
+            </button>
+          </div>
+
           <p id="cfg-status" class="hidden text-[11px] font-medium pt-1 border-t ui-border"></p>
         </div>
 
@@ -3917,6 +3925,8 @@
       '↑ Velg .JSON-fil fra maskinen': '↑ Choose .JSON file from device',
       'Eller lim inn JSON-tekst…': 'Or paste JSON text…',
       'Bruk innlimt oppsett': 'Apply pasted setup',
+      'Lagres automatisk lokalt': 'Auto-saved locally',
+      'Tilbakestill': 'Reset',
       '☀ Lys': '☀ Light',
       '☾ Mørk': '☾ Dark',
 
@@ -5022,6 +5032,7 @@
       const cols = Math.min(8, bp.cols);
       const rows = Math.min(8, bp.rows);
       pruneOutOfBoundsPlacements(cols, rows);
+      scheduleAutoSave();
 
       $('planner-grid-label').textContent = `${cols} × ${rows} (${cols * 42}×${rows * 42} mm)`;
 
@@ -5294,6 +5305,7 @@
       else if (key === 'bin') refreshBin(true);
       else if (key === 'drawer') refreshDrawer(true);
       else if (key === 'planner') refreshPlanner(true);
+      scheduleAutoSave();
     }
 
     tabMap.forEach(({ key, tab, panel }, idx) => {
@@ -5584,6 +5596,7 @@
       state[key] = hex;
       syncColorUI();
       refreshActiveScene();
+      scheduleAutoSave();
     }
 
     function applyColorTheme(themeId, isUserAction = true) {
@@ -5593,7 +5606,10 @@
       Object.assign(state, t.colors);
       syncColorUI();
       refreshActiveScene();
-      if (isUserAction) announce(`${tr('Fargetema valgt:', 'Color theme selected:')} ${getThemeName(t)}`);
+      if (isUserAction) {
+        scheduleAutoSave();
+        announce(`${tr('Fargetema valgt:', 'Color theme selected:')} ${getThemeName(t)}`);
+      }
     }
 
     function setUiTheme(mode) {
@@ -5607,6 +5623,7 @@
       } else {
         viewport.render();
       }
+      scheduleAutoSave();
       announce(next === 'dark' ? tr('Mørk modus aktivert', 'Dark mode enabled') : tr('Lys modus aktivert', 'Light mode enabled'));
     }
 
@@ -5628,7 +5645,10 @@
       refreshBin(false);
       refreshDrawer(false);
       if (state.activeTab === 'planner') refreshPlanner(false);
-      if (!silent) announce(next === 'en' ? 'Language switched to English' : 'Språk byttet til norsk');
+      if (!silent) {
+        scheduleAutoSave();
+        announce(next === 'en' ? 'Language switched to English' : 'Språk byttet til norsk');
+      }
     }
 
     $('btn-lang-nb').addEventListener('click', () => setLanguage('nb'));
@@ -5707,6 +5727,14 @@
     ];
     const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws'];
 
+    const STORAGE_KEY = 'gridfinity_studio_autosave_v1';
+    const AUTO_SAVE_IDS = new Set([...CONFIG_VALUE_IDS, ...CONFIG_CHECKBOX_IDS, 'cfg-name']);
+    const AUTO_SAVE_RADIOS = new Set(CONFIG_RADIO_NAMES);
+    let autoSaveReady = false;
+    let isRestoringConfig = false;
+    let autoSaveTimer = null;
+    let factoryDefaultConfig = null;
+
     function setConfigStatus(msg, isError = false) {
       const el = $('cfg-status');
       el.textContent = msg;
@@ -5714,7 +5742,7 @@
       el.classList.remove('hidden');
     }
 
-    function serializeStudioConfig() {
+    function serializeStudioConfig(opts = {}) {
       const radios = {};
       for (const name of CONFIG_RADIO_NAMES) {
         const checked = document.querySelector(`input[name="${name}"]:checked`);
@@ -5734,7 +5762,7 @@
       return {
         format: 'gridfinity-studio-config',
         version: 1,
-        name: designName || tr('Gridfinity-oppsett', 'Gridfinity Setup'),
+        name: designName || (opts.forStorage ? '' : tr('Gridfinity-oppsett', 'Gridfinity Setup')),
         savedAt: new Date().toISOString(),
         ui: {
           activeTab: state.activeTab,
@@ -5758,7 +5786,28 @@
       };
     }
 
-    function applyStudioConfig(rawInput) {
+    function saveToLocalStorageNow() {
+      if (!autoSaveReady || isRestoringConfig) return;
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeStudioConfig({ forStorage: true })));
+      } catch (_) {}
+    }
+
+    function scheduleAutoSave() {
+      if (!autoSaveReady || isRestoringConfig) return;
+      if (autoSaveTimer) clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(() => {
+        autoSaveTimer = null;
+        saveToLocalStorageNow();
+      }, 250);
+    }
+
+    function applyStudioConfig(rawInput, opts = {}) {
+      const { silent = false, persist = true } = opts;
       const cfg = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
       if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) {
         throw new Error(tr('Filen inneholder ikke et gyldig JSON-objekt.', 'File does not contain a valid JSON object.'));
@@ -5768,111 +5817,120 @@
         throw new Error(tr('Ukjent format — forventet en Gridfinity Studio JSON-fil.', 'Unknown format — expected a Gridfinity Studio JSON file.'));
       }
 
-      // 1. Optional design name
-      if (typeof cfg.name === 'string') {
-        $('cfg-name').value = cfg.name.slice(0, 64);
-      }
+      isRestoringConfig = true;
+      try {
+        // 1. Optional design name
+        if (typeof cfg.name === 'string') {
+          $('cfg-name').value = cfg.name.slice(0, 64);
+        }
 
-      // 2. UI theme & language (applied directly so imported colors are never overwritten)
-      if (cfg.ui && (cfg.ui.uiTheme === 'light' || cfg.ui.uiTheme === 'dark')) {
-        state.uiTheme = cfg.ui.uiTheme;
-        document.documentElement.dataset.uiTheme = cfg.ui.uiTheme;
-        $('btn-theme-light').setAttribute('aria-pressed', String(cfg.ui.uiTheme === 'light'));
-        $('btn-theme-dark').setAttribute('aria-pressed', String(cfg.ui.uiTheme === 'dark'));
-      }
-      if (cfg.ui && (cfg.ui.lang === 'nb' || cfg.ui.lang === 'en')) {
-        state.lang = cfg.ui.lang;
-        document.documentElement.lang = cfg.ui.lang;
-        $('btn-lang-nb').setAttribute('aria-pressed', String(cfg.ui.lang === 'nb'));
-        $('btn-lang-en').setAttribute('aria-pressed', String(cfg.ui.lang === 'en'));
-        applyDomTranslations(cfg.ui.lang);
-      }
+        // 2. UI theme & language (applied directly so imported colors are never overwritten)
+        if (cfg.ui && (cfg.ui.uiTheme === 'light' || cfg.ui.uiTheme === 'dark')) {
+          state.uiTheme = cfg.ui.uiTheme;
+          document.documentElement.dataset.uiTheme = cfg.ui.uiTheme;
+          $('btn-theme-light').setAttribute('aria-pressed', String(cfg.ui.uiTheme === 'light'));
+          $('btn-theme-dark').setAttribute('aria-pressed', String(cfg.ui.uiTheme === 'dark'));
+        }
+        if (cfg.ui && (cfg.ui.lang === 'nb' || cfg.ui.lang === 'en')) {
+          state.lang = cfg.ui.lang;
+          document.documentElement.lang = cfg.ui.lang;
+          $('btn-lang-nb').setAttribute('aria-pressed', String(cfg.ui.lang === 'nb'));
+          $('btn-lang-en').setAttribute('aria-pressed', String(cfg.ui.lang === 'en'));
+          applyDomTranslations(cfg.ui.lang);
+        }
 
-      // 3. Component colors
-      const hexRe = /^#[0-9a-f]{6}$/i;
-      if (cfg.colors && typeof cfg.colors === 'object') {
-        for (const k of ['baseplateColor', 'binColor', 'housingColor', 'trayColor', 'handleColor']) {
-          if (typeof cfg.colors[k] === 'string' && hexRe.test(cfg.colors[k])) {
-            state[k] = cfg.colors[k];
+        // 3. Component colors
+        const hexRe = /^#[0-9a-f]{6}$/i;
+        if (cfg.colors && typeof cfg.colors === 'object') {
+          for (const k of ['baseplateColor', 'binColor', 'housingColor', 'trayColor', 'handleColor']) {
+            if (typeof cfg.colors[k] === 'string' && hexRe.test(cfg.colors[k])) {
+              state[k] = cfg.colors[k];
+            }
+          }
+          if (typeof cfg.colors.userCustomizedColors === 'boolean') {
+            state.userCustomizedColors = cfg.colors.userCustomizedColors;
           }
         }
-        if (typeof cfg.colors.userCustomizedColors === 'boolean') {
-          state.userCustomizedColors = cfg.colors.userCustomizedColors;
-        }
-      }
 
-      // 4. Form controls (radios, selects/numbers/ranges, checkboxes)
-      const ctrl = cfg.controls && typeof cfg.controls === 'object' ? cfg.controls : {};
-      if (ctrl.radios && typeof ctrl.radios === 'object') {
-        for (const name of CONFIG_RADIO_NAMES) {
-          const val = ctrl.radios[name];
-          if (typeof val !== 'string') continue;
-          const match = [...document.querySelectorAll(`input[name="${name}"]`)].find(el => el.value === val);
-          if (match) match.checked = true;
-        }
-      }
-      if (ctrl.values && typeof ctrl.values === 'object') {
-        for (const id of CONFIG_VALUE_IDS) {
-          if (!(id in ctrl.values)) continue;
-          const el = $(id);
-          if (!el) continue;
-          const val = String(ctrl.values[id]);
-          if (el.tagName === 'SELECT') {
-            if ([...el.options].some(opt => opt.value === val)) el.value = val;
-          } else {
-            el.value = val;
+        // 4. Form controls (radios, selects/numbers/ranges, checkboxes)
+        const ctrl = cfg.controls && typeof cfg.controls === 'object' ? cfg.controls : {};
+        if (ctrl.radios && typeof ctrl.radios === 'object') {
+          for (const name of CONFIG_RADIO_NAMES) {
+            const val = ctrl.radios[name];
+            if (typeof val !== 'string') continue;
+            const match = [...document.querySelectorAll(`input[name="${name}"]`)].find(el => el.value === val);
+            if (match) match.checked = true;
           }
         }
-      }
-      if (ctrl.checkboxes && typeof ctrl.checkboxes === 'object') {
-        for (const id of CONFIG_CHECKBOX_IDS) {
-          if (typeof ctrl.checkboxes[id] !== 'boolean') continue;
-          const el = $(id);
-          if (el) el.checked = ctrl.checkboxes[id];
-        }
-      }
-
-      // 5. Planner library & placements
-      if (cfg.planner && typeof cfg.planner === 'object') {
-        if (Array.isArray(cfg.planner.binLibrary) && cfg.planner.binLibrary.length > 0) {
-          const validLib = cfg.planner.binLibrary.filter(it =>
-            it && typeof it === 'object' && typeof it.id === 'string' && typeof it.name === 'string' && it.params && typeof it.params === 'object'
-          );
-          if (validLib.length > 0) {
-            state.binLibrary = JSON.parse(JSON.stringify(validLib));
+        if (ctrl.values && typeof ctrl.values === 'object') {
+          for (const id of CONFIG_VALUE_IDS) {
+            if (!(id in ctrl.values)) continue;
+            const el = $(id);
+            if (!el) continue;
+            const val = String(ctrl.values[id]);
+            if (el.tagName === 'SELECT') {
+              if ([...el.options].some(opt => opt.value === val)) el.value = val;
+            } else {
+              el.value = val;
+            }
           }
         }
-        if (typeof cfg.planner.selectedLibId === 'string' && state.binLibrary.some(it => it.id === cfg.planner.selectedLibId)) {
-          state.selectedLibId = cfg.planner.selectedLibId;
-        } else if (state.binLibrary.length > 0) {
-          state.selectedLibId = state.binLibrary[0].id;
+        if (ctrl.checkboxes && typeof ctrl.checkboxes === 'object') {
+          for (const id of CONFIG_CHECKBOX_IDS) {
+            if (typeof ctrl.checkboxes[id] !== 'boolean') continue;
+            const el = $(id);
+            if (el) el.checked = ctrl.checkboxes[id];
+          }
         }
-        if (Array.isArray(cfg.planner.placements)) {
-          const libIds = new Set(state.binLibrary.map(it => it.id));
-          state.placements = cfg.planner.placements
-            .filter(pl => pl && typeof pl === 'object' && typeof pl.id === 'string' && libIds.has(pl.libId) && Number.isInteger(pl.col) && Number.isInteger(pl.row))
-            .map(pl => ({ id: pl.id, libId: pl.libId, col: pl.col, row: pl.row }));
+
+        // 5. Planner library & placements
+        if (cfg.planner && typeof cfg.planner === 'object') {
+          if (Array.isArray(cfg.planner.binLibrary) && cfg.planner.binLibrary.length > 0) {
+            const validLib = cfg.planner.binLibrary.filter(it =>
+              it && typeof it === 'object' && typeof it.id === 'string' && typeof it.name === 'string' && it.params && typeof it.params === 'object'
+            );
+            if (validLib.length > 0) {
+              state.binLibrary = JSON.parse(JSON.stringify(validLib));
+            }
+          }
+          if (typeof cfg.planner.selectedLibId === 'string' && state.binLibrary.some(it => it.id === cfg.planner.selectedLibId)) {
+            state.selectedLibId = cfg.planner.selectedLibId;
+          } else if (state.binLibrary.length > 0) {
+            state.selectedLibId = state.binLibrary[0].id;
+          }
+          if (Array.isArray(cfg.planner.placements)) {
+            const libIds = new Set(state.binLibrary.map(it => it.id));
+            state.placements = cfg.planner.placements
+              .filter(pl => pl && typeof pl === 'object' && typeof pl.id === 'string' && libIds.has(pl.libId) && Number.isInteger(pl.col) && Number.isInteger(pl.row))
+              .map(pl => ({ id: pl.id, libId: pl.libId, col: pl.col, row: pl.row }));
+          }
         }
+
+        // 6. Sync UI, recalculate all modules & open saved tab
+        buildColorPickerUI();
+        syncColorUI();
+        refreshBaseplate(false);
+        refreshBin(false);
+        refreshDrawer(false);
+        const validTabs = new Set(['baseplate', 'bin', 'drawer', 'planner', 'guide']);
+        const nextTab = cfg.ui && validTabs.has(cfg.ui.activeTab) ? cfg.ui.activeTab : state.activeTab;
+        selectTab(nextTab);
+      } finally {
+        isRestoringConfig = false;
       }
 
-      // 6. Sync UI, recalculate all modules & open saved tab
-      buildColorPickerUI();
-      syncColorUI();
-      refreshBaseplate(false);
-      refreshBin(false);
-      refreshDrawer(false);
-      const validTabs = new Set(['baseplate', 'bin', 'drawer', 'planner', 'guide']);
-      const nextTab = cfg.ui && validTabs.has(cfg.ui.activeTab) ? cfg.ui.activeTab : state.activeTab;
-      selectTab(nextTab);
+      if (persist) saveToLocalStorageNow();
 
-      const label = (typeof cfg.name === 'string' && cfg.name.trim()) ? `«${cfg.name.trim()}»` : tr('oppsettet', 'the setup');
-      const msg = tr(
-        `✓ Importerte ${label} (${state.binLibrary.length} moduler i bibliotek, ${state.placements.length} plassert).`,
-        `✓ Imported ${label} (${state.binLibrary.length} library modules, ${state.placements.length} placed).`
-      );
-      setConfigStatus(msg, false);
-      announce(msg);
-      showToast(msg, false);
+      if (!silent) {
+        const label = (typeof cfg.name === 'string' && cfg.name.trim()) ? `«${cfg.name.trim()}»` : tr('oppsettet', 'the setup');
+        const msg = tr(
+          `✓ Importerte ${label} (${state.binLibrary.length} moduler i bibliotek, ${state.placements.length} plassert).`,
+          `✓ Imported ${label} (${state.binLibrary.length} library modules, ${state.placements.length} placed).`
+        );
+        setConfigStatus(msg, false);
+        announce(msg);
+        showToast(msg, false);
+      }
     }
 
     function slugifyConfigName(name) {
@@ -5954,6 +6012,64 @@
       }
     });
 
+    // Inline 2-click Reset (clears localStorage & restores factory defaults without window.confirm)
+    let resetConfirmTimer = null;
+    const resetBtn = $('btn-cfg-reset');
+    function clearResetConfirm() {
+      if (resetConfirmTimer) {
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = null;
+      }
+      resetBtn.dataset.confirming = '';
+      resetBtn.classList.remove('border-[var(--error)]', 'text-[var(--error)]');
+      if (resetBtn.firstChild && resetBtn.firstChild.nodeType === 3) {
+        resetBtn.firstChild.nodeValue = tr('Tilbakestill', 'Reset');
+      } else {
+        resetBtn.textContent = tr('Tilbakestill', 'Reset');
+      }
+    }
+    resetBtn.addEventListener('click', () => {
+      if (resetBtn.dataset.confirming !== '1') {
+        resetBtn.dataset.confirming = '1';
+        resetBtn.classList.add('border-[var(--error)]', 'text-[var(--error)]');
+        if (resetBtn.firstChild && resetBtn.firstChild.nodeType === 3) {
+          resetBtn.firstChild.nodeValue = tr('Bekreft?', 'Confirm?');
+        } else {
+          resetBtn.textContent = tr('Bekreft?', 'Confirm?');
+        }
+        resetConfirmTimer = setTimeout(clearResetConfirm, 4000);
+        return;
+      }
+      clearResetConfirm();
+      if (autoSaveTimer) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = null;
+      }
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      if (factoryDefaultConfig) {
+        applyStudioConfig(factoryDefaultConfig, { silent: true, persist: false });
+      }
+      $('cfg-name').value = '';
+      const msg = tr('✓ Tilbakestilte til standardinnstillinger og tømte lokal lagring.', '✓ Reset to default settings and cleared local storage.');
+      setConfigStatus(msg, false);
+      announce(msg);
+      showToast(msg, false);
+    });
+
+    // Auto-save whenever any persisted control changes, and flush on tab close/navigation
+    const handleControlAutoSave = e => {
+      const t = e.target;
+      if (!t) return;
+      if ((t.id && AUTO_SAVE_IDS.has(t.id)) || (t.name && AUTO_SAVE_RADIOS.has(t.name))) {
+        scheduleAutoSave();
+      }
+    };
+    document.addEventListener('input', handleControlAutoSave);
+    document.addEventListener('change', handleControlAutoSave);
+    const flushAutoSave = () => { if (autoSaveTimer) saveToLocalStorageNow(); };
+    window.addEventListener('pagehide', flushAutoSave);
+    window.addEventListener('beforeunload', flushAutoSave);
+
     // Zero-dependency progressive fallback only when native Popover API is unavailable
     if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
       const closeAllPopovers = () => document.querySelectorAll('[popover].\\:popover-open').forEach(el => el.classList.remove(':popover-open'));
@@ -5974,12 +6090,26 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllPopovers(); });
     }
 
-    // Initial boot (Norwegian + Light mode by default)
-    buildColorPickerUI();
-    syncColorUI();
-    refreshBaseplate(true);
-    refreshBin(false);
-    refreshDrawer(false);
+    // Initial boot: capture factory defaults, then silently restore from localStorage if saved
+    factoryDefaultConfig = serializeStudioConfig({ forStorage: true });
+    let restoredFromStorage = false;
+    try {
+      const savedRaw = window.localStorage.getItem(STORAGE_KEY);
+      if (savedRaw) {
+        applyStudioConfig(savedRaw, { silent: true, persist: false });
+        restoredFromStorage = true;
+      }
+    } catch (_) {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    }
+    if (!restoredFromStorage) {
+      buildColorPickerUI();
+      syncColorUI();
+      refreshBaseplate(true);
+      refreshBin(false);
+      refreshDrawer(false);
+    }
+    autoSaveReady = true;
   })();
   </script>
 </body>

@@ -1,6 +1,10 @@
 # Gridfinity Studio | Helge Johnsen
 
-En frittstående, null-avhengighets 3D CAD-generator i nettleseren for **Gridfinity** (42 × 42 mm modulsystem) med sanntids WebGL-forhåndsvisning og vanntett (manifold) eksport til `.STL`, `.OBJ` og OpenSCAD (`.SCAD`).
+[![Gridfinity Studio](assets/og-image.jpg)](https://gridfinity.helgejohnsen.no/)
+
+**Live app:** [gridfinity.helgejohnsen.no](https://gridfinity.helgejohnsen.no/)
+
+En frittstående, null-avhengighets 3D CAD-generator i nettleseren for **Gridfinity** (42 × 42 mm modulsystem) med sanntids WebGL-forhåndsvisning, automatisk lokal lagring (`localStorage`) og vanntett (manifold) eksport til `.STL`, `.OBJ` og OpenSCAD (`.SCAD`).
 
 ## Funksjoner
 

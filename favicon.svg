@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Gridfinity Studio">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#1e222a"/>
+  <!-- 2x2 Gridfinity cells -->
+  <rect x="9" y="9" width="21" height="21" rx="5" fill="#7c9076"/>
+  <rect x="34" y="9" width="21" height="21" rx="5" fill="#5e6977"/>
+  <!-- Apothecary drawer cell with brass handle -->
+  <rect x="9" y="34" width="21" height="21" rx="5" fill="#3a414d"/>
+  <rect x="14.5" y="42.5" width="10" height="4" rx="2" fill="#cfa963"/>
+  <!-- Empty magnetic baseplate cell -->
+  <rect x="34" y="34" width="21" height="21" rx="5" fill="#13161c" stroke="#47505e" stroke-width="2"/>
+  <circle cx="38.5" cy="38.5" r="1.7" fill="#64748b"/>
+  <circle cx="50.5" cy="38.5" r="1.7" fill="#64748b"/>
+  <circle cx="38.5" cy="50.5" r="1.7" fill="#64748b"/>
+  <circle cx="50.5" cy="50.5" r="1.7" fill="#64748b"/>
+</svg>

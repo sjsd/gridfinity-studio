@@ -1154,6 +1154,66 @@
                   </label>
                 </div>
               </div>
+
+              <!-- Side-by-side Cabinet Locking (Male / Female Dovetail) -->
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border ui-border space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold ui-label uppercase tracking-wide">Koble kabinetter (Svalehale)</span>
+                  <button type="button" class="info-btn" popovertarget="pop-drw-dt-info" aria-label="Om svalehale-lås">?</button>
+                  <div id="pop-drw-dt-info" popover="auto" class="info-popover space-y-1.5">
+                    <p class="font-semibold">Hann/hunn svalehale-lås (0 mm glipe)</p>
+                    <p>45° svalehale lar deg låse kabinetter <strong>helt kant-i-kant</strong> (0,0 mm glipe i Maks plass-modus; 0,5 mm Gridfinity-pitch i Gridfinity-modus) så ingenting forskyver seg når du drar ut skuffen.</p>
+                    <p><strong>Montering:</strong> Hold kabinettet med <em>Tapp (hann)</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>Spor (hunn)</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1" role="group" aria-label="Hurtigvalg svalehale">
+                  <button type="button" data-dt-preset="none"
+                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Av</button>
+                  <button type="button" data-dt-preset="left-end"
+                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Venstre</button>
+                  <button type="button" data-dt-preset="middle"
+                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Midt</button>
+                  <button type="button" data-dt-preset="right-end"
+                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Høyre</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div>
+                    <label for="drw-dt-left" class="block text-[11px] font-semibold ui-label mb-1">Venstre</label>
+                    <select id="drw-dt-left" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
+                      <option value="none" selected>Av</option>
+                      <option value="slot">Spor (hunn)</option>
+                      <option value="pin">Tapp (hann)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="drw-dt-right" class="block text-[11px] font-semibold ui-label mb-1">Høyre</label>
+                    <select id="drw-dt-right" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
+                      <option value="none" selected>Av</option>
+                      <option value="slot">Spor (hunn)</option>
+                      <option value="pin">Tapp (hann)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="drw-dt-back" class="block text-[11px] font-semibold ui-label mb-1">Bak</label>
+                    <select id="drw-dt-back" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
+                      <option value="none" selected>Av</option>
+                      <option value="slot">Spor (hunn)</option>
+                      <option value="pin">Tapp (hann)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="drw-dt-tol-wrap" class="hidden flex items-center justify-between gap-2 pt-1 border-t ui-border">
+                  <label for="drw-dt-tol" class="text-[11px] font-semibold ui-label">Svalehale-passform</label>
+                  <select id="drw-dt-tol" class="rounded-md border bg-[var(--card)] px-2 py-1 text-[11px] font-medium">
+                    <option value="0.15">Stram (0,15 mm)</option>
+                    <option value="0.20" selected>Standard (0,20 mm)</option>
+                    <option value="0.25">Romslig (0,25 mm)</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             <!-- 3-Part Export Actions (Housing + Tray + Separate Handle) -->
@@ -2766,6 +2826,14 @@
       const mountStyle = params.mountStyle === 'glue' ? 'glue' : 'screws';
       const requestedHandleSize = params.handleSize || 'standard';
       const topGrid = params.topGrid !== false;
+      const normDt = v => (v === 'slot' || v === 'pin') ? v : 'none';
+      const dovetailLeft = normDt(params.dovetailLeft);
+      const dovetailRight = normDt(params.dovetailRight);
+      const dovetailBack = normDt(params.dovetailBack);
+      const dovetailTol = Math.max(0.10, Math.min(0.35, Number(params.dovetailTol ?? 0.20)));
+      const hasSideDovetail = dovetailLeft !== 'none' || dovetailRight !== 'none';
+      const hasBackDovetail = dovetailBack !== 'none';
+      const hasAnyDovetail = hasSideDovetail || hasBackDovetail;
 
       const gridW = innerGx * SPEC.PITCH, gridD = innerGy * SPEC.PITCH;
       const binStackH = innerBinU * SPEC.HEIGHT_UNIT + (allowBinLip ? SPEC.LIP_TOTAL_H : 0);
@@ -2777,8 +2845,8 @@
 
       if (cabinetMode === 'compact') {
         const trayInnerPad = 0.35;
-        housingWall = Math.max(2.8, Math.min(5.0, Number(params.housingWall ?? 3.2)));
-        backWall = Math.max(2.4, Math.min(5.0, Number(params.backWall ?? 2.8)));
+        housingWall = Math.max(hasSideDovetail ? 3.8 : 2.8, Math.min(5.0, Number(params.housingWall ?? (hasSideDovetail ? 3.8 : 3.2))));
+        backWall = Math.max(hasBackDovetail ? 3.8 : 2.4, Math.min(5.0, Number(params.backWall ?? (hasBackDovetail ? 3.8 : 2.8))));
         ceilingT = Math.max(2.4, Math.min(4.5, Number(params.ceilingT ?? 2.8)));
         zFloorTop = 3.0;
         stackingRimH = topGrid ? 1.4 : 0;
@@ -2799,7 +2867,7 @@
         outerGy = +(outerD / SPEC.PITCH).toFixed(2);
       } else {
         housingWall = Math.max(4.0, Math.min(6.0, Number(params.housingWall ?? 4.2)));
-        backWall = Math.max(2.4, Math.min(5.0, Number(params.backWall ?? 3.2)));
+        backWall = Math.max(hasBackDovetail ? 3.8 : 2.4, Math.min(5.0, Number(params.backWall ?? (hasBackDovetail ? 3.8 : 3.2))));
         ceilingT = Math.max(2.4, Math.min(4.5, Number(params.ceilingT ?? 3.0)));
         zFloorTop = SPEC.DEFAULT_FLOOR_Z;
         stackingRimH = topGrid ? SPEC.LIP_TOTAL_H : 0;
@@ -2819,6 +2887,28 @@
         trayD = +(openingD - 0.8).toFixed(4);
         totalHousingH = +(H + stackingRimH).toFixed(4);
       }
+
+      const rWallCorner = cabinetMode === 'compact' ? 1.6 : SPEC.BIN_CORNER_R;
+      const flatSideSpan = outerD - 2 * rWallCorner;
+      const flatBackSpan = outerW - 2 * rWallCorner;
+      const dtCentersForSpan = span => span >= 60.0
+        ? [+(-Math.min(span * 0.27, span / 2 - 12.0)).toFixed(3), +Math.min(span * 0.27, span / 2 - 12.0).toFixed(3)]
+        : [0];
+      const dovetail = {
+        left: dovetailLeft,
+        right: dovetailRight,
+        back: dovetailBack,
+        tol: dovetailTol,
+        any: hasAnyDovetail,
+        hasSide: hasSideDovetail,
+        hasBack: hasBackDovetail,
+        neckGap: cabinetMode === 'gridfinity' ? +(2 * SPEC.BIN_CLEARANCE).toFixed(3) : 0,
+        slotD: 2.0,
+        neckW: 6.0,
+        headW: 10.0,
+        sideCenters: dtCentersForSpan(flatSideSpan),
+        backCenters: dtCentersForSpan(flatBackSpan),
+      };
 
       const zGridTop = +(trayFloor + SPEC.BP_PROFILE_H).toFixed(4);
       const frontH = +(openingH - 1.2).toFixed(4);
@@ -2844,7 +2934,7 @@
         storageEfficiencyPct, housingWall, backWall, ceilingT, slideClearance, trayWall, trayFloor, zGridTop,
         wallStyle, handleStyle, mountStyle, handleSize, requestedHandleSize, fitsStandard, fitsCompact,
         handleSpec, handleCenterZ, screwHoleZ, topGrid, stackingRimH, zFloorTop, zCeilBot, housingU, H,
-        totalHousingH, openingW, openingD, openingH, trayW, trayD, frontH, sideH, maxDrawerPullMm,
+        totalHousingH, openingW, openingD, openingH, trayW, trayD, frontH, sideH, maxDrawerPullMm, dovetail,
       };
     }
 
@@ -2873,9 +2963,142 @@
       };
     }
 
+    function mergeTriangulateStrip(mesh, botVerts, botUs, topVerts, topUs) {
+      let ib = 0, it = 0;
+      const nB = botVerts.length - 1, nT = topVerts.length - 1;
+      while (ib < nB || it < nT) {
+        let advBot;
+        if (ib >= nB) advBot = false;
+        else if (it >= nT) advBot = true;
+        else advBot = botUs[ib + 1] <= topUs[it + 1];
+        if (advBot) {
+          mesh.addTri(botVerts[ib], botVerts[ib + 1], topVerts[it]);
+          ib++;
+        } else {
+          mesh.addTri(botVerts[ib], topVerts[it + 1], topVerts[it]);
+          it++;
+        }
+      }
+    }
+
+    function addDovetailWallPatch(mesh, { wall, halfW, halfD, kind, uc, zFloorTop, zCeilBot, dt, botVerts, botUs, topVerts, topUs }) {
+      const add = (u, z, d) => {
+        if (wall === 'right') return mesh.addVertex(halfW + d, u, z);
+        if (wall === 'back') return mesh.addVertex(-u, halfD + d, z);
+        return mesh.addVertex(-halfW - d, -u, z); // left
+      };
+
+      const wallH = zCeilBot - zFloorTop;
+      const slotD = dt.slotD;
+      const hNeck = dt.neckW / 2;
+      const hHead = dt.headW / 2;
+      const bevelH = Math.min(slotD, Math.max(1.2, wallH * 0.12));
+      const usableH = Math.min(34.0, Math.max(12.0, wallH - 2.0));
+      const lockH = +((usableH - bevelH) * 0.5).toFixed(3);
+      const entryH = +((usableH - bevelH) * 0.5).toFixed(3);
+      const z1 = +(zFloorTop + (wallH - usableH) * 0.5).toFixed(3);
+      const z2 = +(z1 + lockH).toFixed(3);
+      const z3 = +(z2 + entryH).toFixed(3);
+      const z4 = +(z3 + bevelH).toFixed(3);
+
+      const vBotStart = botVerts[0], vBotEnd = botVerts[botVerts.length - 1];
+      const vTopStart = topVerts[0], vTopEnd = topVerts[topVerts.length - 1];
+
+      if (kind === 'slot') {
+        const uL = uc - hHead, uNL = uc - hNeck, uNR = uc + hNeck, uR = uc + hHead;
+        const L1 = add(uL, z1, 0), NL1 = add(uNL, z1, 0), NR1 = add(uNR, z1, 0), R1 = add(uR, z1, 0);
+        const BL1 = add(uL, z1, -slotD), BR1 = add(uR, z1, -slotD);
+        const L2 = add(uL, z2, 0), NL2 = add(uNL, z2, 0), NR2 = add(uNR, z2, 0), R2 = add(uR, z2, 0);
+        const BL2 = add(uL, z2, -slotD), BR2 = add(uR, z2, -slotD);
+        const L3 = add(uL, z3, 0), R3 = add(uR, z3, 0);
+        const BL3 = add(uL, z3, -slotD), BR3 = add(uR, z3, -slotD);
+        const L4 = add(uL, z4, 0), R4 = add(uR, z4, 0);
+
+        // Outer wall frame surrounding [uL..uR] x [z1..z4]
+        mergeTriangulateStrip(mesh, botVerts, botUs, [L1, NL1, NR1, R1], [uL, uNL, uNR, uR]);
+        mergeTriangulateStrip(mesh, [L4, R4], [uL, uR], topVerts, topUs);
+        const leftChain = [L1, L2, L3, L4];
+        for (let k = 0; k < leftChain.length - 1; k++) mesh.addTri(vBotStart, leftChain[k], leftChain[k + 1]);
+        mesh.addTri(vBotStart, leftChain[leftChain.length - 1], vTopStart);
+        const rightChain = [R1, R2, R3, R4];
+        for (let k = 0; k < rightChain.length - 1; k++) mesh.addTri(vBotEnd, rightChain[k + 1], rightChain[k]);
+        mesh.addTri(vBotEnd, vTopEnd, rightChain[rightChain.length - 1]);
+
+        // Front-facing dovetail lips on d = 0 (z1..z2)
+        mesh.addQuad(L1, NL1, NL2, L2);
+        mesh.addQuad(NR1, R1, R2, NR2);
+
+        // Recessed cavity faces
+        mesh.addQuad(NL1, NR1, BR1, BL1); // floor at z1 (+Z)
+        mesh.addQuad(NL1, BL1, BL2, NL2); // lower left 45-deg dovetail flank
+        mesh.addQuad(NR1, NR2, BR2, BR1); // lower right 45-deg dovetail flank
+        mesh.addTri(L2, NL2, BL2);        // left step shelf at z2 (+Z)
+        mesh.addTri(NR2, R2, BR2);        // right step shelf at z2 (+Z)
+        mesh.addQuad(L2, BL2, BL3, L3);   // upper entry left wall
+        mesh.addQuad(R2, R3, BR3, BR2);   // upper entry right wall
+        mesh.addQuad(BL3, BR3, R4, L4);   // 45-deg support-free top bevel ceiling
+        mesh.addTri(L3, BL3, L4);         // top bevel left cheek
+        mesh.addTri(R3, R4, BR3);         // top bevel right cheek
+        mesh.addQuad(BL1, BR1, BR2, BL2); // lower back wall
+        mesh.addQuad(BL2, BR2, BR3, BL3); // upper back wall
+        return;
+      }
+
+      // Male pin ('pin'): seated inside lower locking slot [z1..z2] with 45-deg support-free bottom & top lead-in chamfers
+      const tol = dt.tol;
+      const pinD = +(slotD - tol).toFixed(3);
+      const neckGap = dt.neckGap;
+      const hPinNeck = +(hNeck - tol * Math.SQRT2).toFixed(3);
+      const hPinHead = +(hPinNeck + pinD).toFixed(3);
+      const zA = +(z1 + 0.35).toFixed(3);
+      const zD = +(z2 - 0.55).toFixed(3);
+      const pinTotalH = Math.max(3.6, zD - zA);
+      const rampH = +Math.min(1.6, pinTotalH * 0.28).toFixed(3);
+      const topCh = +Math.min(0.8, pinTotalH * 0.16).toFixed(3);
+      const zB = +(zA + rampH).toFixed(3);
+      const zC = +(zD - topCh).toFixed(3);
+
+      const uPNL = uc - hPinNeck, uPNR = uc + hPinNeck;
+      const uPHL = uc - hPinHead, uPHR = uc + hPinHead;
+      const profile = neckGap > 0
+        ? [[uPNL, 0], [uPNL, neckGap], [uPHL, neckGap + pinD], [uPHR, neckGap + pinD], [uPNR, neckGap], [uPNR, 0]]
+        : [[uPNL, 0], [uPHL, pinD], [uPHR, pinD], [uPNR, 0]];
+      const M = profile.length;
+      const idxTL = neckGap > 0 ? 2 : 1;
+      const idxTR = neckGap > 0 ? 3 : 2;
+
+      const WBL = add(uPNL, zA, 0), WBR = add(uPNR, zA, 0);
+      const WTL = add(uPNL, zD, 0), WTR = add(uPNR, zD, 0);
+      const A = profile.map(([u, d]) => add(u, zB, d));
+      const B = profile.map(([u, d]) => add(u, zC, d));
+
+      // Outer wall frame surrounding [uPNL..uPNR] x [zA..zD]
+      mergeTriangulateStrip(mesh, botVerts, botUs, [WBL, WBR], [uPNL, uPNR]);
+      mergeTriangulateStrip(mesh, [WTL, WTR], [uPNL, uPNR], topVerts, topUs);
+      const leftChain = [WBL, A[0], B[0], WTL];
+      for (let k = 0; k < leftChain.length - 1; k++) mesh.addTri(vBotStart, leftChain[k], leftChain[k + 1]);
+      mesh.addTri(vBotStart, leftChain[leftChain.length - 1], vTopStart);
+      const rightChain = [WBR, A[M - 1], B[M - 1], WTR];
+      for (let k = 0; k < rightChain.length - 1; k++) mesh.addTri(vBotEnd, rightChain[k + 1], rightChain[k]);
+      mesh.addTri(vBotEnd, vTopEnd, rightChain[rightChain.length - 1]);
+
+      // Bottom 45-deg support-free lead-in ramp (zA -> zB)
+      for (let k = 0; k < idxTL; k++) mesh.addTri(WBL, A[k + 1], A[k]);
+      mesh.addQuad(WBL, WBR, A[idxTR], A[idxTL]);
+      for (let k = idxTR; k < M - 1; k++) mesh.addTri(WBR, A[k + 1], A[k]);
+
+      // Straight dovetail prism (zB -> zC)
+      for (let k = 0; k < M - 1; k++) mesh.addQuad(A[k], A[k + 1], B[k + 1], B[k]);
+
+      // Top lead-in chamfer (zC -> zD)
+      for (let k = 0; k < idxTL; k++) mesh.addTri(B[k], B[k + 1], WTL);
+      mesh.addQuad(B[idxTL], B[idxTR], WTR, WTL);
+      for (let k = idxTR; k < M - 1; k++) mesh.addTri(B[k], B[k + 1], WTR);
+    }
+
     function generateDrawerHousing(params = {}) {
       const spec = calculateDrawerCabinetSpec(params);
-      const { cabinetMode, outerGx, outerGy, outerW, outerD, housingWall, backWall, zFloorTop, zCeilBot, H, topGrid, stackingRimH } = spec;
+      const { cabinetMode, outerGx, outerGy, outerW, outerD, housingWall, backWall, zFloorTop, zCeilBot, H, topGrid, stackingRimH, dovetail } = spec;
       const { magnets = 'corners', magnetFit = 'loose', screwHoles = false, cornerSegs = 4 } = params;
       const segs = cornerSegs % 2 === 0 ? cornerSegs : cornerSegs + 1;
       const mesh = new MeshBuilder();
@@ -2903,6 +3126,26 @@
       }
 
       const cavX0 = -(halfW - housingWall), cavX1 = +(halfW - housingWall), cavY1 = +(halfD - backWall), eps = 1e-3;
+      const halfPatch = dovetail.headW / 2 + 1.0; // 6.0 mm half-width frame on d = 0
+
+      // Build list of active dovetail patches across right (+X), back (+Y), and left (-X) walls
+      const dtPatches = [];
+      if (dovetail.right !== 'none') {
+        for (const uc of dovetail.sideCenters) dtPatches.push({ wall: 'right', kind: dovetail.right, uc, u0: +(uc - halfPatch).toFixed(4), u1: +(uc + halfPatch).toFixed(4), segs: [] });
+      }
+      if (dovetail.back !== 'none') {
+        for (const uc of dovetail.backCenters) dtPatches.push({ wall: 'back', kind: dovetail.back, uc, u0: +(uc - halfPatch).toFixed(4), u1: +(uc + halfPatch).toFixed(4), segs: [] });
+      }
+      if (dovetail.left !== 'none') {
+        for (const uc of dovetail.sideCenters) dtPatches.push({ wall: 'left', kind: dovetail.left, uc, u0: +(uc - halfPatch).toFixed(4), u1: +(uc + halfPatch).toFixed(4), segs: [] });
+      }
+
+      const wallOfEdge = (pA, pB) => {
+        if (Math.abs(pA[0] - halfW) < eps && Math.abs(pB[0] - halfW) < eps && pB[1] > pA[1] + eps) return { wall: 'right', uA: pA[1], uB: pB[1], toXY: u => [halfW, u] };
+        if (Math.abs(pA[1] - halfD) < eps && Math.abs(pB[1] - halfD) < eps && pB[0] < pA[0] - eps) return { wall: 'back', uA: -pA[0], uB: -pB[0], toXY: u => [-u, halfD] };
+        if (Math.abs(pA[0] + halfW) < eps && Math.abs(pB[0] + halfW) < eps && pB[1] < pA[1] - eps) return { wall: 'left', uA: -pA[1], uB: -pB[1], toXY: u => [-halfW, -u] };
+        return null;
+      };
 
       const P1 = [], segCuts = [];
       for (let i = 0; i < P0.length; i++) {
@@ -2912,6 +3155,22 @@
         if (Math.abs(pA[1] + halfD) < eps && Math.abs(pB[1] + halfD) < eps && pB[0] > pA[0] + eps) {
           if (cavX0 > pA[0] + eps && cavX0 < pB[0] - eps) cuts.push([cavX0, -halfD]);
           if (cavX1 > pA[0] + eps && cavX1 < pB[0] - eps) cuts.push([cavX1, -halfD]);
+        } else if (dtPatches.length > 0) {
+          const wInfo = wallOfEdge(pA, pB);
+          if (wInfo) {
+            const cutUs = [];
+            for (const dp of dtPatches) {
+              if (dp.wall !== wInfo.wall) continue;
+              if (dp.u0 > wInfo.uA + eps && dp.u0 < wInfo.uB - eps) cutUs.push(dp.u0);
+              if (dp.u1 > wInfo.uA + eps && dp.u1 < wInfo.uB - eps) cutUs.push(dp.u1);
+            }
+            cutUs.sort((a, b) => a - b);
+            for (const u of cutUs) {
+              if (cuts.length === 0 || Math.abs(u - (wInfo.wall === 'right' ? cuts[cuts.length - 1][1] : wInfo.wall === 'back' ? -cuts[cuts.length - 1][0] : -cuts[cuts.length - 1][1])) > eps) {
+                cuts.push(wInfo.toXY(u));
+              }
+            }
+          }
         }
         for (const c of cuts) P1.push(c);
         segCuts.push(cuts);
@@ -2933,11 +3192,40 @@
       const vP1Bot = liftLoop(mesh, P1, zFloorTop), vP1Top = liftLoop(mesh, P1, zCeilBot);
       const openXs = [];
       for (let i = 0; i < P1.length; i++) {
-        const pA = P1[i], pB = P1[(i + 1) % P1.length];
+        const j = (i + 1) % P1.length;
+        const pA = P1[i], pB = P1[j];
         const onFront = Math.abs(pA[1] + halfD) < eps && Math.abs(pB[1] + halfD) < eps;
         const inOpen = onFront && pA[0] >= cavX0 - eps && pB[0] <= cavX1 + eps && pB[0] > pA[0] + eps;
-        if (inOpen) { if (openXs.length === 0) openXs.push(pA[0]); openXs.push(pB[0]); }
-        else mesh.addQuad(vP1Bot[i], vP1Bot[(i + 1) % P1.length], vP1Top[(i + 1) % P1.length], vP1Top[i]);
+        if (inOpen) { if (openXs.length === 0) openXs.push(pA[0]); openXs.push(pB[0]); continue; }
+
+        let capturedByDt = false;
+        if (dtPatches.length > 0) {
+          const wInfo = wallOfEdge(pA, pB);
+          if (wInfo) {
+            for (const dp of dtPatches) {
+              if (dp.wall === wInfo.wall && wInfo.uA >= dp.u0 - eps && wInfo.uB <= dp.u1 + eps) {
+                dp.segs.push({ uA: wInfo.uA, uB: wInfo.uB, vBotA: vP1Bot[i], vBotB: vP1Bot[j], vTopA: vP1Top[i], vTopB: vP1Top[j] });
+                capturedByDt = true;
+                break;
+              }
+            }
+          }
+        }
+        if (!capturedByDt) mesh.addQuad(vP1Bot[i], vP1Bot[j], vP1Top[j], vP1Top[i]);
+      }
+
+      // Emit each watertight dovetail wall patch
+      for (const dp of dtPatches) {
+        if (dp.segs.length === 0) continue;
+        dp.segs.sort((a, b) => a.uA - b.uA);
+        const botVerts = [dp.segs[0].vBotA, ...dp.segs.map(s => s.vBotB)];
+        const topVerts = [dp.segs[0].vTopA, ...dp.segs.map(s => s.vTopB)];
+        const us = [dp.segs[0].uA, ...dp.segs.map(s => s.uB)];
+        addDovetailWallPatch(mesh, {
+          wall: dp.wall, halfW, halfD, kind: dp.kind, uc: dp.uc,
+          zFloorTop, zCeilBot, dt: dovetail,
+          botVerts, botUs: us, topVerts, topUs: us,
+        });
       }
 
       for (let i = 0; i < openXs.length - 1; i++) {
@@ -3454,10 +3742,46 @@
 
     function generateDrawerHousingOpenSCAD(p) {
       const s = calculateDrawerCabinetSpec(p);
-      if (s.cabinetMode === 'compact') {
-        return `// Gridfinity Apotekerbenk — Kompakt Kabinett (${s.outerW.toFixed(1)}x${s.outerD.toFixed(1)}x${s.totalHousingH.toFixed(1)} mm · ${s.storageEfficiencyPct}% plassutnyttelse)\n// Rommer nøyaktig ${s.innerGx}x${s.innerGy} Gridfinity-ruter inni skuffen. Legg på ryggen (+Y ned) for 100% støttefri printing!\n$fn = 24;\nouter_w = ${s.outerW}; outer_d = ${s.outerD}; H = ${s.H}; wall = ${s.housingWall}; back_wall = ${s.backWall}; floor_t = ${s.zFloorTop}; ceil_t = ${s.ceilingT}; stack_rim = ${s.topGrid ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}\ndifference(){\n  union(){if(stack_rim){hull(){linear_extrude(0.01)rrect(outer_w-5.7,outer_d-5.7,0.4);translate([0,0,2.85])linear_extrude(0.01)rrect(outer_w,outer_d,1.6);}translate([0,0,2.85])linear_extrude(H-2.85+1.4)rrect(outer_w,outer_d,1.6);}else linear_extrude(H)rrect(outer_w,outer_d,1.6);}\n  translate([0,-back_wall/2-1,floor_t+(H-ceil_t-floor_t)/2])cube([outer_w-2*wall,outer_d-back_wall+2,H-ceil_t-floor_t],center=true);\n  if(stack_rim)hull(){translate([0,0,H])linear_extrude(0.01)rrect(outer_w-5.2,outer_d-5.2,0.4);translate([0,0,H+1.41])linear_extrude(0.01)rrect(outer_w-2.4,outer_d-2.4,0.8);}\n}\n`;
-      }
-      return `// Gridfinity Apotekerbenk — Gridfinity-Kabinett (${s.outerGx}x${s.outerGy}x${s.housingU}U)\n// Legg på ryggen (+Y ned) for 100% støttefri 3D-printing!\n$fn = 32;\nouter_gx = ${s.outerGx}; outer_gy = ${s.outerGy}; H = ${s.H};\nouter_w = ${s.outerW}; outer_d = ${s.outerD}; wall = ${s.housingWall}; back_wall = ${s.backWall}; ceil_t = ${s.ceilingT};\ntop_grid = ${s.topGrid ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}\nmodule foot(){hull(){linear_extrude(0.01)rrect(35.6,35.6,0.8);translate([0,0,0.8])linear_extrude(0.01)rrect(37.2,37.2,1.6);}translate([0,0,0.8])linear_extrude(1.8)rrect(37.2,37.2,1.6);hull(){translate([0,0,2.6])linear_extrude(0.01)rrect(37.2,37.2,1.6);translate([0,0,4.75])linear_extrude(0.01)rrect(41.5,41.5,3.75);}}\nmodule roof_socket(){hull(){linear_extrude(0.01)rrect(36.3,36.3,1.15);translate([0,0,0.7])linear_extrude(0.01)rrect(37.7,37.7,1.85);}translate([0,0,0.7])linear_extrude(1.8)rrect(37.7,37.7,1.85);hull(){translate([0,0,2.5])linear_extrude(0.01)rrect(37.7,37.7,1.85);translate([0,0,4.2])linear_extrude(0.01)rrect(41.0,41.0,3.5);}}\ndifference(){\n  union(){for(ix=[0:outer_gx-1],iy=[0:outer_gy-1])translate([-(outer_gx*42)/2+(ix+0.5)*42,-(outer_gy*42)/2+(iy+0.5)*42,0])foot();translate([0,0,4.75])linear_extrude(H-4.75+(top_grid?4.15:0))rrect(outer_w,outer_d,3.75);}\n  translate([0,-back_wall/2-1,7+(H-ceil_t-7)/2])cube([outer_w-2*wall,outer_d-back_wall+2,H-ceil_t-7],center=true);\n  if(top_grid)for(ix=[0:outer_gx-1],iy=[0:outer_gy-1])translate([-(outer_gx*42)/2+(ix+0.5)*42,-(outer_gy*42)/2+(iy+0.5)*42,H])roof_socket();\n}\n`;
+      const dt = s.dovetail;
+      const dtHeader = dt.any
+        ? `// Svalehale-lås (45 deg): Venstre=${dt.left}, Høyre=${dt.right}, Bak=${dt.back}, passform=${dt.tol} mm, glipe=${dt.neckGap} mm\n`
+        : '';
+      const wallH = +(s.zCeilBot - s.zFloorTop).toFixed(3);
+      const bevelH = +Math.min(dt.slotD, Math.max(1.2, wallH * 0.12)).toFixed(3);
+      const usableH = +Math.min(34.0, Math.max(12.0, wallH - 2.0)).toFixed(3);
+      const lockH = +((usableH - bevelH) * 0.5).toFixed(3);
+      const z1 = +(s.zFloorTop + (wallH - usableH) * 0.5).toFixed(3);
+      const pinD = +(dt.slotD - dt.tol).toFixed(3);
+      const hPinNeck = +(dt.neckW / 2 - dt.tol * Math.SQRT2).toFixed(3);
+      const hPinHead = +(hPinNeck + pinD).toFixed(3);
+      const dtScad = dt.any ? `
+dt_left = "${dt.left}"; dt_right = "${dt.right}"; dt_back = "${dt.back}";
+dt_side_c = [${dt.sideCenters.join(', ')}]; dt_back_c = [${dt.backCenters.join(', ')}];
+module dt_slot_3d() {
+  translate([0, 0, ${z1}]) linear_extrude(${lockH}) polygon([[0.1,-${dt.neckW / 2}],[-${dt.slotD},-${dt.headW / 2}],[-${dt.slotD},${dt.headW / 2}],[0.1,${dt.neckW / 2}]]);
+  translate([0, 0, ${+(z1 + lockH).toFixed(3)}]) linear_extrude(${lockH}) polygon([[0.1,-${dt.headW / 2}],[-${dt.slotD},-${dt.headW / 2}],[-${dt.slotD},${dt.headW / 2}],[0.1,${dt.headW / 2}]]);
+  hull() {
+    translate([0, 0, ${+(z1 + 2 * lockH).toFixed(3)}]) linear_extrude(0.01) polygon([[0.1,-${dt.headW / 2}],[-${dt.slotD},-${dt.headW / 2}],[-${dt.slotD},${dt.headW / 2}],[0.1,${dt.headW / 2}]]);
+    translate([0, 0, ${+(z1 + 2 * lockH + bevelH).toFixed(3)}]) linear_extrude(0.01) polygon([[0.1,-${dt.headW / 2}],[0,-${dt.headW / 2}],[0,${dt.headW / 2}],[0.1,${dt.headW / 2}]]);
+  }
+}
+module dt_pin_3d() {
+  translate([0, 0, ${+(z1 + 0.35).toFixed(3)}]) linear_extrude(${+(lockH - 0.9).toFixed(3)})
+    polygon([[-0.1,-${hPinNeck}],[${dt.neckGap},-${hPinNeck}],[${+(dt.neckGap + pinD).toFixed(3)},-${hPinHead}],[${+(dt.neckGap + pinD).toFixed(3)},${hPinHead}],[${dt.neckGap},${hPinNeck}],[-0.1,${hPinNeck}]]);
+}
+module place_dt(mode) {
+  if (dt_right == mode) for (c = dt_side_c) translate([outer_w/2, c, 0]) children();
+  if (dt_left == mode) for (c = dt_side_c) translate([-outer_w/2, c, 0]) rotate([0,0,180]) children();
+  if (dt_back == mode) for (c = dt_back_c) translate([c, outer_d/2, 0]) rotate([0,0,90]) children();
+}` : '';
+
+      const baseBody = s.cabinetMode === 'compact'
+        ? `// Gridfinity Apotekerbenk — Kompakt Kabinett (${s.outerW.toFixed(1)}x${s.outerD.toFixed(1)}x${s.totalHousingH.toFixed(1)} mm · ${s.storageEfficiencyPct}% plassutnyttelse)\n${dtHeader}// Rommer nøyaktig ${s.innerGx}x${s.innerGy} Gridfinity-ruter inni skuffen. Legg på ryggen (+Y ned) for 100% støttefri printing!\n$fn = 24;\nouter_w = ${s.outerW}; outer_d = ${s.outerD}; H = ${s.H}; wall = ${s.housingWall}; back_wall = ${s.backWall}; floor_t = ${s.zFloorTop}; ceil_t = ${s.ceilingT}; stack_rim = ${s.topGrid ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}${dtScad}\nmodule cabinet_core(){difference(){\n  union(){if(stack_rim){hull(){linear_extrude(0.01)rrect(outer_w-5.7,outer_d-5.7,0.4);translate([0,0,2.85])linear_extrude(0.01)rrect(outer_w,outer_d,1.6);}translate([0,0,2.85])linear_extrude(H-2.85+1.4)rrect(outer_w,outer_d,1.6);}else linear_extrude(H)rrect(outer_w,outer_d,1.6);}\n  translate([0,-back_wall/2-1,floor_t+(H-ceil_t-floor_t)/2])cube([outer_w-2*wall,outer_d-back_wall+2,H-ceil_t-floor_t],center=true);\n  if(stack_rim)hull(){translate([0,0,H])linear_extrude(0.01)rrect(outer_w-5.2,outer_d-5.2,0.4);translate([0,0,H+1.41])linear_extrude(0.01)rrect(outer_w-2.4,outer_d-2.4,0.8);}\n}}`
+        : `// Gridfinity Apotekerbenk — Gridfinity-Kabinett (${s.outerGx}x${s.outerGy}x${s.housingU}U)\n${dtHeader}// Legg på ryggen (+Y ned) for 100% støttefri 3D-printing!\n$fn = 32;\nouter_gx = ${s.outerGx}; outer_gy = ${s.outerGy}; H = ${s.H};\nouter_w = ${s.outerW}; outer_d = ${s.outerD}; wall = ${s.housingWall}; back_wall = ${s.backWall}; ceil_t = ${s.ceilingT};\ntop_grid = ${s.topGrid ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}\nmodule foot(){hull(){linear_extrude(0.01)rrect(35.6,35.6,0.8);translate([0,0,0.8])linear_extrude(0.01)rrect(37.2,37.2,1.6);}translate([0,0,0.8])linear_extrude(1.8)rrect(37.2,37.2,1.6);hull(){translate([0,0,2.6])linear_extrude(0.01)rrect(37.2,37.2,1.6);translate([0,0,4.75])linear_extrude(0.01)rrect(41.5,41.5,3.75);}}\nmodule roof_socket(){hull(){linear_extrude(0.01)rrect(36.3,36.3,1.15);translate([0,0,0.7])linear_extrude(0.01)rrect(37.7,37.7,1.85);}translate([0,0,0.7])linear_extrude(1.8)rrect(37.7,37.7,1.85);hull(){translate([0,0,2.5])linear_extrude(0.01)rrect(37.7,37.7,1.85);translate([0,0,4.2])linear_extrude(0.01)rrect(41.0,41.0,3.5);}}${dtScad}\nmodule cabinet_core(){difference(){\n  union(){for(ix=[0:outer_gx-1],iy=[0:outer_gy-1])translate([-(outer_gx*42)/2+(ix+0.5)*42,-(outer_gy*42)/2+(iy+0.5)*42,0])foot();translate([0,0,4.75])linear_extrude(H-4.75+(top_grid?4.15:0))rrect(outer_w,outer_d,3.75);}\n  translate([0,-back_wall/2-1,7+(H-ceil_t-7)/2])cube([outer_w-2*wall,outer_d-back_wall+2,H-ceil_t-7],center=true);\n  if(top_grid)for(ix=[0:outer_gx-1],iy=[0:outer_gy-1])translate([-(outer_gx*42)/2+(ix+0.5)*42,-(outer_gy*42)/2+(iy+0.5)*42,H])roof_socket();\n}}`;
+
+      return dt.any
+        ? `${baseBody}\nunion(){ difference(){ cabinet_core(); place_dt("slot") dt_slot_3d(); } place_dt("pin") dt_pin_3d(); }\n`
+        : `${baseBody}\ncabinet_core();\n`;
     }
 
     function generateDrawerTrayOpenSCAD(p) {
@@ -4174,6 +4498,19 @@
       'Magneter: Alle': 'Magnets: All',
       'Ingen magneter': 'No magnets',
       'M3-hull': 'M3 holes',
+      'Koble kabinetter (Svalehale)': 'Link Cabinets (Dovetail)',
+      'Hann/hunn svalehale-lås (0 mm glipe)': 'Male/Female Dovetail Lock (0 mm gap)',
+      'Av': 'Off',
+      'Venstre': 'Left',
+      'Midt': 'Middle',
+      'Høyre': 'Right',
+      'Bak': 'Back',
+      'Spor (hunn)': 'Slot (female)',
+      'Tapp (hann)': 'Pin (male)',
+      'Svalehale-passform': 'Dovetail fit',
+      'Stram (0,15 mm)': 'Tight (0.15 mm)',
+      'Standard (0,20 mm)': 'Standard (0.20 mm)',
+      'Romslig (0,25 mm)': 'Loose (0.25 mm)',
       'Last ned 3D-filer': 'Download 3D Files',
       '100 % støttefri 3D-printing': '100% support-free 3D printing',
       '↓ Kabinett': '↓ Cabinet',
@@ -4275,6 +4612,10 @@
         '<strong>Gridfinity outer:</strong> Cabinet is sized to outer 42 mm Gridfinity increments so it snaps directly onto a standard baseplate.',
       'Hul kuppel med åpen underside gir godt fingergrep i nett apoteker-skala. Standard <strong>35×15 mm</strong> har <strong>30 mm</strong> skrueavstand og <strong>21×7 mm</strong> etikettvindu (kompakt 28×12 mm, mini 22×10 mm).':
         'Hollow cup dome with open underside gives a comfortable finger grip in neat apothecary scale. Standard <strong>35×15 mm</strong> has <strong>30 mm</strong> screw spacing and <strong>21×7 mm</strong> label window (compact 28×12 mm, mini 22×10 mm).',
+      '45° svalehale lar deg låse kabinetter <strong>helt kant-i-kant</strong> (0,0 mm glipe i Maks plass-modus; 0,5 mm Gridfinity-pitch i Gridfinity-modus) så ingenting forskyver seg når du drar ut skuffen.':
+        '45° dovetails lock cabinets <strong>completely flush</strong> (0.0 mm gap in Max storage mode; 0.5 mm Gridfinity pitch in Gridfinity mode) so nothing shifts when you pull a drawer open.',
+      '<strong>Montering:</strong> Hold kabinettet med <em>Tapp (hann)</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>Spor (hunn)</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!':
+        '<strong>Assembly:</strong> Hold the <em>Pin (male)</em> cabinet ~15 mm higher, insert the pin into the upper entry window of the <em>Slot (female)</em>, and drop straight down to lock. 100% support-free both on its back and upright!',
       'Print-tips <span class="info-btn" aria-hidden="true">?</span>':
         'Print tips <span class="info-btn" aria-hidden="true">?</span>',
       '<strong>Kabinett:</strong> Legg på ryggen (+Y ned) — null støtte nødvendig!':
@@ -4314,6 +4655,8 @@
       'Om baseplate': 'About baseplates',
       'Om oppbevaringsbokser': 'About storage bins',
       'Om apotekerskuff': 'About apothecary drawers',
+      'Om svalehale-lås': 'About dovetail lock',
+      'Hurtigvalg svalehale': 'Dovetail presets',
       'Om kabinettstørrelse': 'About cabinet sizing',
       'Om håndtak og lakkering': 'About handles and painting',
       'Håndtak metall og lakkfarge': 'Handle metal and finish color',
@@ -4896,6 +5239,10 @@
         topGrid: $('drw-topgrid').checked,
         magnets: $('drw-magnets').value,
         screwHoles: $('drw-screws').checked,
+        dovetailLeft: $('drw-dt-left').value,
+        dovetailRight: $('drw-dt-right').value,
+        dovetailBack: $('drw-dt-back').value,
+        dovetailTol: Math.max(0.10, Math.min(0.35, parseFloat($('drw-dt-tol').value) || 0.20)),
         viewMode: document.querySelector('input[name="drw-view"]:checked').value,
         pullPct: parseInt($('drw-pull').value, 10) || 0,
         showSampleBin: $('drw-show-sample').checked,
@@ -4907,6 +5254,7 @@
       state.currentDrawerParams = p;
       const spec = calculateDrawerCabinetSpec(p);
       const hs = spec.handleSpec;
+      const dt = spec.dovetail;
       const isCompact = spec.cabinetMode === 'compact';
       const hasSeparateHandle = p.handleStyle === 'apothecary';
 
@@ -4926,10 +5274,35 @@
       $('drw-gf-opts').classList.toggle('flex', !isCompact);
       $('btn-drw-add-planner').classList.toggle('hidden', isCompact);
 
+      $('drw-dt-tol-wrap').classList.toggle('hidden', !dt.any);
+      $('drw-dt-tol-wrap').classList.toggle('flex', dt.any);
+      const dtPresetMatch = dt.back === 'none'
+        ? (dt.left === 'none' && dt.right === 'none' ? 'none'
+          : dt.left === 'none' && dt.right === 'pin' ? 'left-end'
+          : dt.left === 'slot' && dt.right === 'pin' ? 'middle'
+          : dt.left === 'slot' && dt.right === 'none' ? 'right-end' : '')
+        : '';
+      document.querySelectorAll('.dt-preset-btn').forEach(btn => {
+        const active = btn.dataset.dtPreset === dtPresetMatch;
+        btn.classList.toggle('border-[var(--primary)]', active);
+        btn.classList.toggle('text-[var(--primary)]', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+
       const autoSizeNote = (p.handleSize !== spec.handleSize) ? ` (auto-${spec.handleSize === 'mini' ? 'mini' : tr('kompakt', 'compact')})` : '';
       const handleLine = hasSeparateHandle
         ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Håndtak (egen del):', 'Handle (separate):')}</span><span>${hs.totalW}×${hs.totalH} mm · ${hs.holeSpacing} mm c/c${autoSizeNote}</span></div>`
         : `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Håndtak:', 'Handle:')}</span><span>${tr('Innfelt utsparing i skuffefront', 'Recessed notch in drawer front')}</span></div>`;
+
+      const dtKindLabel = k => k === 'slot' ? tr('Spor', 'Slot') : tr('Tapp', 'Pin');
+      const dtParts = [];
+      if (dt.left !== 'none') dtParts.push(`${tr('V', 'L')}: ${dtKindLabel(dt.left)}`);
+      if (dt.right !== 'none') dtParts.push(`${tr('H', 'R')}: ${dtKindLabel(dt.right)}`);
+      if (dt.back !== 'none') dtParts.push(`${tr('B', 'B')}: ${dtKindLabel(dt.back)}`);
+      const dtGapText = isCompact ? tr('0,0 mm glipe', '0.0 mm gap') : tr('0,5 mm GF-pitch', '0.5 mm GF pitch');
+      const dovetailLine = dt.any
+        ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Svalehale-lås:', 'Dovetail lock:')}</span><span>${dtParts.join(' · ')} (${dtGapText})</span></div>`
+        : '';
 
       const cabHeader = isCompact
         ? `<div class="flex justify-between gap-2"><span>${tr('Kabinett (kompakt):', 'Cabinet (compact):')}</span><strong>${spec.outerW.toFixed(1)}×${spec.outerD.toFixed(1)}×${spec.totalHousingH.toFixed(1)} mm · <span class="text-[var(--success)]">${spec.storageEfficiencyPct}% ${tr('plass', 'space')}</span></strong></div>`
@@ -4940,6 +5313,7 @@
         <div class="flex justify-between gap-2"><span>${tr('Skuff (innv. Gridfinity):', 'Drawer (inner Gridfinity):')}</span><strong>${spec.innerGx}×${spec.innerGy} (${spec.innerGx * 42}×${spec.innerGy * 42} mm) · ${tr('ytre', 'outer')} ${spec.trayW.toFixed(1)}×${spec.trayD.toFixed(1)} mm</strong></div>
         <div class="flex justify-between gap-2 ui-sub"><span>${tr('Åpning & klaring:', 'Opening & clearance:')}</span><span>${spec.openingW.toFixed(1)}×${spec.openingH.toFixed(1)} mm (${spec.slideClearance.toFixed(2)} mm/side)</span></div>
         ${handleLine}
+        ${dovetailLine}
       `;
 
       if (state.activeTab !== 'drawer') return;
@@ -5017,13 +5391,29 @@
           scene.push({ mesh: bpMesh, analysis: bpAnalysis, colorHex: state.baseplateColor, offset: [0, 0, 0] });
         }
 
-        const stepX = isCompact ? (spec.outerW + 0.3) : (spec.outerGx * 42);
+        const flushLocked = dt.hasSide;
+        const stepX = isCompact ? (flushLocked ? spec.outerW : spec.outerW + 0.3) : (spec.outerGx * 42);
+        let col0Housing = housingMesh, col0Analysis = housingAnalysis;
+        let col1Housing = housingMesh, col1Analysis = housingAnalysis;
+        if (flushLocked) {
+          const c0Right = dt.right !== 'none' ? dt.right : (dt.left === 'slot' ? 'pin' : 'slot');
+          const c1Left = c0Right === 'pin' ? 'slot' : 'pin';
+          col0Housing = generateDrawerHousing({ ...p, dovetailLeft: 'none', dovetailRight: c0Right });
+          col0Analysis = col0Housing.analyze();
+          col1Housing = generateDrawerHousing({ ...p, dovetailLeft: c1Left, dovetailRight: 'none' });
+          col1Analysis = col1Housing.analyze();
+        }
         for (let tier = 0; tier < 2; tier++) {
           for (let col = 0; col < 2; col++) {
             const hx = (col - 0.5) * stepX;
             const hz = tier * spec.H;
             const thisPull = (tier === 1 && col === 1) ? pullMm : (tier === 0 && col === 0) ? pullMm * 0.35 : 0;
-            scene.push({ mesh: housingMesh, analysis: housingAnalysis, colorHex: housingCol, offset: [hx, 0, hz] });
+            scene.push({
+              mesh: col === 0 ? col0Housing : col1Housing,
+              analysis: col === 0 ? col0Analysis : col1Analysis,
+              colorHex: housingCol,
+              offset: [hx, 0, hz],
+            });
             const ty = trayClosedY - thisPull;
             const tz = hz + spec.zFloorTop;
             scene.push({ mesh: trayMesh, analysis: trayAnalysis, colorHex: trayCol, offset: [hx, ty, tz] });
@@ -5043,7 +5433,7 @@
         const setG = +((hStats.filamentG + tStats.filamentG + pStats.filamentG) * 4).toFixed(0);
         const setMins = (hStats.mins + tStats.mins + pStats.mins) * 4;
         const trisPerMod = housingAnalysis.triangleCount + trayAnalysis.triangleCount + (handleAnalysis ? handleAnalysis.triangleCount : 0);
-        const totalW = isCompact ? (spec.outerW * 2 + 0.3) : (spec.outerGx * 2 * 42);
+        const totalW = isCompact ? (flushLocked ? spec.outerW * 2 : spec.outerW * 2 + 0.3) : (spec.outerGx * 2 * 42);
         const totalD = isCompact ? spec.outerD : (spec.outerGy * 42);
         const totalH = spec.H * 2 + spec.stackingRimH;
         $('viewport-title').textContent = isCompact
@@ -5532,9 +5922,26 @@
     });
 
     // Apothecary Drawer inputs & exports
-    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-pull', 'drw-show-sample'].forEach(id => {
+    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-dt-left', 'drw-dt-right', 'drw-dt-back', 'drw-dt-tol', 'drw-pull', 'drw-show-sample'].forEach(id => {
       $(id).addEventListener('input', () => refreshDrawer(false));
       $(id).addEventListener('change', () => refreshDrawer(false));
+    });
+    document.querySelectorAll('.dt-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const presets = {
+          none: { left: 'none', right: 'none', back: 'none' },
+          'left-end': { left: 'none', right: 'pin', back: 'none' },
+          middle: { left: 'slot', right: 'pin', back: 'none' },
+          'right-end': { left: 'slot', right: 'none', back: 'none' },
+        };
+        const pr = presets[btn.dataset.dtPreset];
+        if (!pr) return;
+        $('drw-dt-left').value = pr.left;
+        $('drw-dt-right').value = pr.right;
+        $('drw-dt-back').value = pr.back;
+        refreshDrawer(false);
+        scheduleAutoSave();
+      });
     });
     document.querySelectorAll('input[name="drw-view"], input[name="drw-cabmode"]').forEach(el => {
       el.addEventListener('change', () => refreshDrawer(true));
@@ -5544,11 +5951,21 @@
         applyComponentColor('handleColor', btn.dataset.hcolor);
       });
     });
+    function dovetailFileSuffix(s) {
+      const dt = s.dovetail;
+      if (!dt || !dt.any) return '';
+      const code = v => v === 'slot' ? 'spor' : 'tapp';
+      const parts = [];
+      if (dt.left !== 'none') parts.push(`V-${code(dt.left)}`);
+      if (dt.right !== 'none') parts.push(`H-${code(dt.right)}`);
+      if (dt.back !== 'none') parts.push(`B-${code(dt.back)}`);
+      return `_dt_${parts.join('_')}`;
+    }
     $('btn-drw-housing-stl').addEventListener('click', () => {
       const p = state.currentDrawerParams;
       const s = calculateDrawerCabinetSpec(p);
       const m = generateDrawerHousing(p);
-      const tag = s.cabinetMode === 'compact' ? `kompakt_${s.innerGx}x${s.innerGy}_${s.innerBinU}U` : `${s.outerGx}x${s.outerGy}x${s.housingU}U`;
+      const tag = (s.cabinetMode === 'compact' ? `kompakt_${s.innerGx}x${s.innerGy}_${s.innerBinU}U` : `${s.outerGx}x${s.outerGy}x${s.housingU}U`) + dovetailFileSuffix(s);
       downloadFile(`gridfinity_apoteker_kabinett_${tag}.stl`, m.toBinarySTL('Gridfinity Apothecary Housing'));
     });
     $('btn-drw-tray-stl').addEventListener('click', () => {
@@ -5568,7 +5985,7 @@
     $('btn-drw-housing-scad').addEventListener('click', () => {
       const p = state.currentDrawerParams;
       const s = calculateDrawerCabinetSpec(p);
-      const tag = s.cabinetMode === 'compact' ? `kompakt_${s.innerGx}x${s.innerGy}_${s.innerBinU}U` : `${s.outerGx}x${s.outerGy}x${s.housingU}U`;
+      const tag = (s.cabinetMode === 'compact' ? `kompakt_${s.innerGx}x${s.innerGy}_${s.innerBinU}U` : `${s.outerGx}x${s.outerGy}x${s.housingU}U`) + dovetailFileSuffix(s);
       downloadFile(`gridfinity_apoteker_kabinett_${tag}.scad`, generateDrawerHousingOpenSCAD(p), 'text/plain');
     });
     $('btn-drw-tray-scad').addEventListener('click', () => {
@@ -5813,6 +6230,7 @@
       'bin-gx', 'bin-gy', 'bin-hu', 'bin-divx', 'bin-divy', 'bin-eco-floor', 'bin-hopper-cut', 'bin-org-preset', 'bin-hcols', 'bin-hrows', 'bin-hdiam', 'bin-hdepth',
       'bin-card-preset', 'bin-scols', 'bin-srows', 'bin-sw', 'bin-sthick', 'bin-sdepth', 'bin-rack-slots', 'bin-lid-style', 'bin-wall', 'bin-magnets', 'bin-mag-fit',
       'drw-pull', 'drw-igx', 'drw-igy', 'drw-binu', 'drw-handle', 'drw-wallstyle', 'drw-hsize', 'drw-mount', 'drw-clear', 'drw-magnets',
+      'drw-dt-left', 'drw-dt-right', 'drw-dt-back', 'drw-dt-tol',
     ];
     const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws'];
 

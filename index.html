@@ -1155,62 +1155,35 @@
                 </div>
               </div>
 
-              <!-- Side-by-side Cabinet Locking (Male / Female Dovetail) -->
+              <!-- Side-by-side Cabinet Locking (Fixed Standard Dovetail: Left = Slot, Right = Pin) -->
               <div class="p-2.5 rounded-lg bg-[var(--content)] border ui-border space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-xs font-semibold ui-label uppercase tracking-wide">Koble kabinetter (Svalehale)</span>
                   <button type="button" class="info-btn" popovertarget="pop-drw-dt-info" aria-label="Om svalehale-lås">?</button>
                   <div id="pop-drw-dt-info" popover="auto" class="info-popover space-y-1.5">
-                    <p class="font-semibold">Hann/hunn svalehale-lås (0 mm glipe)</p>
-                    <p>45° svalehale lar deg låse kabinetter <strong>helt kant-i-kant</strong> (0,0 mm glipe i Maks plass-modus; 0,5 mm Gridfinity-pitch i Gridfinity-modus) så ingenting forskyver seg når du drar ut skuffen.</p>
-                    <p><strong>Montering:</strong> Hold kabinettet med <em>Tapp (hann)</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>Spor (hunn)</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!</p>
+                    <p class="font-semibold">Fast standard svalehale-lås (0 mm glipe)</p>
+                    <p>Venstre side har alltid <strong>spor (hunn)</strong> og høyre side alltid <strong>tapp (hann)</strong> med fast standardmål (45° · 6–10 mm × 2 mm · <strong>0,20 mm passform</strong>), så alle kabinetter du printer senere alltid passer sammen.</p>
+                    <p><strong>Montering:</strong> Hold kabinettet med <em>tapp</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>sporet</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!</p>
                   </div>
                 </div>
 
-                <div class="grid grid-cols-4 gap-1" role="group" aria-label="Hurtigvalg svalehale">
-                  <button type="button" data-dt-preset="none"
-                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Av</button>
-                  <button type="button" data-dt-preset="left-end"
-                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Venstre</button>
-                  <button type="button" data-dt-preset="middle"
-                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Midt</button>
-                  <button type="button" data-dt-preset="right-end"
-                    class="dt-preset-btn px-1.5 py-1 rounded border ui-border bg-[var(--card)] text-[11px] font-semibold hover:border-[var(--primary)] cursor-pointer">Høyre</button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <label for="drw-dt-left-on" class="radio-card flex items-center gap-1.5 p-2 rounded-md border bg-[var(--card)] text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" id="drw-dt-left-on">
+                    <span>Venstre (spor)</span>
+                  </label>
+                  <label for="drw-dt-right-on" class="radio-card flex items-center gap-1.5 p-2 rounded-md border bg-[var(--card)] text-xs font-semibold cursor-pointer">
+                    <input type="checkbox" id="drw-dt-right-on">
+                    <span>Høyre (tapp)</span>
+                  </label>
                 </div>
 
-                <div class="grid grid-cols-3 gap-1.5">
-                  <div>
-                    <label for="drw-dt-left" class="block text-[11px] font-semibold ui-label mb-1">Venstre</label>
-                    <select id="drw-dt-left" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
-                      <option value="none" selected>Av</option>
-                      <option value="slot">Spor (hunn)</option>
-                      <option value="pin">Tapp (hann)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="drw-dt-right" class="block text-[11px] font-semibold ui-label mb-1">Høyre</label>
-                    <select id="drw-dt-right" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
-                      <option value="none" selected>Av</option>
-                      <option value="slot">Spor (hunn)</option>
-                      <option value="pin">Tapp (hann)</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label for="drw-dt-back" class="block text-[11px] font-semibold ui-label mb-1">Bak</label>
-                    <select id="drw-dt-back" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-[11px] font-medium">
-                      <option value="none" selected>Av</option>
-                      <option value="slot">Spor (hunn)</option>
-                      <option value="pin">Tapp (hann)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div id="drw-dt-tol-wrap" class="hidden flex items-center justify-between gap-2 pt-1 border-t ui-border">
-                  <label for="drw-dt-tol" class="text-[11px] font-semibold ui-label">Svalehale-passform</label>
-                  <select id="drw-dt-tol" class="rounded-md border bg-[var(--card)] px-2 py-1 text-[11px] font-medium">
-                    <option value="0.15">Stram (0,15 mm)</option>
-                    <option value="0.20" selected>Standard (0,20 mm)</option>
-                    <option value="0.25">Romslig (0,25 mm)</option>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t ui-border">
+                  <label for="drw-dt-back" class="text-xs font-semibold ui-label">Bakside</label>
+                  <select id="drw-dt-back" class="rounded-md border bg-[var(--card)] px-2 py-1 text-xs font-medium">
+                    <option value="none" selected>Av</option>
+                    <option value="slot">Spor (hunn)</option>
+                    <option value="pin">Tapp (hann)</option>
                   </select>
                 </div>
               </div>
@@ -3082,18 +3055,44 @@
       for (let k = 0; k < rightChain.length - 1; k++) mesh.addTri(vBotEnd, rightChain[k + 1], rightChain[k]);
       mesh.addTri(vBotEnd, vTopEnd, rightChain[rightChain.length - 1]);
 
-      // Bottom 45-deg support-free lead-in ramp (zA -> zB)
-      for (let k = 0; k < idxTL; k++) mesh.addTri(WBL, A[k + 1], A[k]);
-      mesh.addQuad(WBL, WBR, A[idxTR], A[idxTL]);
-      for (let k = idxTR; k < M - 1; k++) mesh.addTri(WBR, A[k + 1], A[k]);
+      if (neckGap > 0) {
+        const zAn = +(zA + Math.min(neckGap, rampH * 0.4)).toFixed(3);
+        const zDn = +(zD - Math.min(neckGap, topCh * 0.4)).toFixed(3);
+        const NLB = add(uPNL, zAn, neckGap), NRB = add(uPNR, zAn, neckGap);
+        const NLT = add(uPNL, zDn, neckGap), NRT = add(uPNR, zDn, neckGap);
 
-      // Straight dovetail prism (zB -> zC)
-      for (let k = 0; k < M - 1; k++) mesh.addQuad(A[k], A[k + 1], B[k + 1], B[k]);
+        // Bottom 2-stage 45-deg ramp: constant-width neck (d: 0->neckGap), then 45-deg dovetail head (d: neckGap->tip)
+        mesh.addQuad(WBL, WBR, NRB, NLB);
+        mesh.addQuad(WBL, NLB, A[1], A[0]);
+        mesh.addQuad(WBR, A[5], A[4], NRB);
+        mesh.addTri(NLB, A[2], A[1]);
+        mesh.addQuad(NLB, NRB, A[3], A[2]);
+        mesh.addTri(NRB, A[4], A[3]);
 
-      // Top lead-in chamfer (zC -> zD)
-      for (let k = 0; k < idxTL; k++) mesh.addTri(B[k], B[k + 1], WTL);
-      mesh.addQuad(B[idxTL], B[idxTR], WTR, WTL);
-      for (let k = idxTR; k < M - 1; k++) mesh.addTri(B[k], B[k + 1], WTR);
+        // Straight dovetail prism (zB -> zC)
+        for (let k = 0; k < M - 1; k++) mesh.addQuad(A[k], A[k + 1], B[k + 1], B[k]);
+
+        // Top 2-stage lead-in chamfer: head (zC->zDn), then constant-width neck (zDn->zD)
+        mesh.addTri(B[1], B[2], NLT);
+        mesh.addQuad(B[2], B[3], NRT, NLT);
+        mesh.addTri(B[3], B[4], NRT);
+        mesh.addQuad(B[0], B[1], NLT, WTL);
+        mesh.addQuad(NLT, NRT, WTR, WTL);
+        mesh.addQuad(B[4], B[5], WTR, NRT);
+      } else {
+        // Bottom 45-deg support-free lead-in ramp (zA -> zB)
+        for (let k = 0; k < idxTL; k++) mesh.addTri(WBL, A[k + 1], A[k]);
+        mesh.addQuad(WBL, WBR, A[idxTR], A[idxTL]);
+        for (let k = idxTR; k < M - 1; k++) mesh.addTri(WBR, A[k + 1], A[k]);
+
+        // Straight dovetail prism (zB -> zC)
+        for (let k = 0; k < M - 1; k++) mesh.addQuad(A[k], A[k + 1], B[k + 1], B[k]);
+
+        // Top lead-in chamfer (zC -> zD)
+        for (let k = 0; k < idxTL; k++) mesh.addTri(B[k], B[k + 1], WTL);
+        mesh.addQuad(B[idxTL], B[idxTR], WTR, WTL);
+        for (let k = idxTR; k < M - 1; k++) mesh.addTri(B[k], B[k + 1], WTR);
+      }
     }
 
     function generateDrawerHousing(params = {}) {
@@ -4499,18 +4498,13 @@ module place_dt(mode) {
       'Ingen magneter': 'No magnets',
       'M3-hull': 'M3 holes',
       'Koble kabinetter (Svalehale)': 'Link Cabinets (Dovetail)',
-      'Hann/hunn svalehale-lås (0 mm glipe)': 'Male/Female Dovetail Lock (0 mm gap)',
+      'Fast standard svalehale-lås (0 mm glipe)': 'Fixed Standard Dovetail Lock (0 mm gap)',
       'Av': 'Off',
-      'Venstre': 'Left',
-      'Midt': 'Middle',
-      'Høyre': 'Right',
-      'Bak': 'Back',
+      'Venstre (spor)': 'Left (slot)',
+      'Høyre (tapp)': 'Right (pin)',
+      'Bakside': 'Back',
       'Spor (hunn)': 'Slot (female)',
       'Tapp (hann)': 'Pin (male)',
-      'Svalehale-passform': 'Dovetail fit',
-      'Stram (0,15 mm)': 'Tight (0.15 mm)',
-      'Standard (0,20 mm)': 'Standard (0.20 mm)',
-      'Romslig (0,25 mm)': 'Loose (0.25 mm)',
       'Last ned 3D-filer': 'Download 3D Files',
       '100 % støttefri 3D-printing': '100% support-free 3D printing',
       '↓ Kabinett': '↓ Cabinet',
@@ -4612,10 +4606,10 @@ module place_dt(mode) {
         '<strong>Gridfinity outer:</strong> Cabinet is sized to outer 42 mm Gridfinity increments so it snaps directly onto a standard baseplate.',
       'Hul kuppel med åpen underside gir godt fingergrep i nett apoteker-skala. Standard <strong>35×15 mm</strong> har <strong>30 mm</strong> skrueavstand og <strong>21×7 mm</strong> etikettvindu (kompakt 28×12 mm, mini 22×10 mm).':
         'Hollow cup dome with open underside gives a comfortable finger grip in neat apothecary scale. Standard <strong>35×15 mm</strong> has <strong>30 mm</strong> screw spacing and <strong>21×7 mm</strong> label window (compact 28×12 mm, mini 22×10 mm).',
-      '45° svalehale lar deg låse kabinetter <strong>helt kant-i-kant</strong> (0,0 mm glipe i Maks plass-modus; 0,5 mm Gridfinity-pitch i Gridfinity-modus) så ingenting forskyver seg når du drar ut skuffen.':
-        '45° dovetails lock cabinets <strong>completely flush</strong> (0.0 mm gap in Max storage mode; 0.5 mm Gridfinity pitch in Gridfinity mode) so nothing shifts when you pull a drawer open.',
-      '<strong>Montering:</strong> Hold kabinettet med <em>Tapp (hann)</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>Spor (hunn)</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!':
-        '<strong>Assembly:</strong> Hold the <em>Pin (male)</em> cabinet ~15 mm higher, insert the pin into the upper entry window of the <em>Slot (female)</em>, and drop straight down to lock. 100% support-free both on its back and upright!',
+      'Venstre side har alltid <strong>spor (hunn)</strong> og høyre side alltid <strong>tapp (hann)</strong> med fast standardmål (45° · 6–10 mm × 2 mm · <strong>0,20 mm passform</strong>), så alle kabinetter du printer senere alltid passer sammen.':
+        'Left side is always a <strong>slot (female)</strong> and right side always a <strong>pin (male)</strong> with a fixed standard spec (45° · 6–10 mm × 2 mm · <strong>0.20 mm fit</strong>), so future cabinets always match existing ones.',
+      '<strong>Montering:</strong> Hold kabinettet med <em>tapp</em> ~15 mm høyere, før tappen inn i øvre åpning på <em>sporet</em>, og slipp rett ned i lås. 100 % støttefri både liggende på ryggen og stående!':
+        '<strong>Assembly:</strong> Hold the <em>pin</em> cabinet ~15 mm higher, insert the pin into the upper entry window of the <em>slot</em>, and drop straight down to lock. 100% support-free both on its back and upright!',
       'Print-tips <span class="info-btn" aria-hidden="true">?</span>':
         'Print tips <span class="info-btn" aria-hidden="true">?</span>',
       '<strong>Kabinett:</strong> Legg på ryggen (+Y ned) — null støtte nødvendig!':
@@ -4656,7 +4650,6 @@ module place_dt(mode) {
       'Om oppbevaringsbokser': 'About storage bins',
       'Om apotekerskuff': 'About apothecary drawers',
       'Om svalehale-lås': 'About dovetail lock',
-      'Hurtigvalg svalehale': 'Dovetail presets',
       'Om kabinettstørrelse': 'About cabinet sizing',
       'Om håndtak og lakkering': 'About handles and painting',
       'Håndtak metall og lakkfarge': 'Handle metal and finish color',
@@ -5239,10 +5232,10 @@ module place_dt(mode) {
         topGrid: $('drw-topgrid').checked,
         magnets: $('drw-magnets').value,
         screwHoles: $('drw-screws').checked,
-        dovetailLeft: $('drw-dt-left').value,
-        dovetailRight: $('drw-dt-right').value,
+        dovetailLeft: $('drw-dt-left-on').checked ? 'slot' : 'none',
+        dovetailRight: $('drw-dt-right-on').checked ? 'pin' : 'none',
         dovetailBack: $('drw-dt-back').value,
-        dovetailTol: Math.max(0.10, Math.min(0.35, parseFloat($('drw-dt-tol').value) || 0.20)),
+        dovetailTol: 0.20,
         viewMode: document.querySelector('input[name="drw-view"]:checked').value,
         pullPct: parseInt($('drw-pull').value, 10) || 0,
         showSampleBin: $('drw-show-sample').checked,
@@ -5274,21 +5267,6 @@ module place_dt(mode) {
       $('drw-gf-opts').classList.toggle('flex', !isCompact);
       $('btn-drw-add-planner').classList.toggle('hidden', isCompact);
 
-      $('drw-dt-tol-wrap').classList.toggle('hidden', !dt.any);
-      $('drw-dt-tol-wrap').classList.toggle('flex', dt.any);
-      const dtPresetMatch = dt.back === 'none'
-        ? (dt.left === 'none' && dt.right === 'none' ? 'none'
-          : dt.left === 'none' && dt.right === 'pin' ? 'left-end'
-          : dt.left === 'slot' && dt.right === 'pin' ? 'middle'
-          : dt.left === 'slot' && dt.right === 'none' ? 'right-end' : '')
-        : '';
-      document.querySelectorAll('.dt-preset-btn').forEach(btn => {
-        const active = btn.dataset.dtPreset === dtPresetMatch;
-        btn.classList.toggle('border-[var(--primary)]', active);
-        btn.classList.toggle('text-[var(--primary)]', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
-
       const autoSizeNote = (p.handleSize !== spec.handleSize) ? ` (auto-${spec.handleSize === 'mini' ? 'mini' : tr('kompakt', 'compact')})` : '';
       const handleLine = hasSeparateHandle
         ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Håndtak (egen del):', 'Handle (separate):')}</span><span>${hs.totalW}×${hs.totalH} mm · ${hs.holeSpacing} mm c/c${autoSizeNote}</span></div>`
@@ -5299,7 +5277,7 @@ module place_dt(mode) {
       if (dt.left !== 'none') dtParts.push(`${tr('V', 'L')}: ${dtKindLabel(dt.left)}`);
       if (dt.right !== 'none') dtParts.push(`${tr('H', 'R')}: ${dtKindLabel(dt.right)}`);
       if (dt.back !== 'none') dtParts.push(`${tr('B', 'B')}: ${dtKindLabel(dt.back)}`);
-      const dtGapText = isCompact ? tr('0,0 mm glipe', '0.0 mm gap') : tr('0,5 mm GF-pitch', '0.5 mm GF pitch');
+      const dtGapText = isCompact ? tr('0,0 mm glipe · 0,20 mm', '0.0 mm gap · 0.20 mm') : tr('0,5 mm GF · 0,20 mm', '0.5 mm GF · 0.20 mm');
       const dovetailLine = dt.any
         ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Svalehale-lås:', 'Dovetail lock:')}</span><span>${dtParts.join(' · ')} (${dtGapText})</span></div>`
         : '';
@@ -5922,26 +5900,9 @@ module place_dt(mode) {
     });
 
     // Apothecary Drawer inputs & exports
-    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-dt-left', 'drw-dt-right', 'drw-dt-back', 'drw-dt-tol', 'drw-pull', 'drw-show-sample'].forEach(id => {
+    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on', 'drw-dt-back', 'drw-pull', 'drw-show-sample'].forEach(id => {
       $(id).addEventListener('input', () => refreshDrawer(false));
       $(id).addEventListener('change', () => refreshDrawer(false));
-    });
-    document.querySelectorAll('.dt-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const presets = {
-          none: { left: 'none', right: 'none', back: 'none' },
-          'left-end': { left: 'none', right: 'pin', back: 'none' },
-          middle: { left: 'slot', right: 'pin', back: 'none' },
-          'right-end': { left: 'slot', right: 'none', back: 'none' },
-        };
-        const pr = presets[btn.dataset.dtPreset];
-        if (!pr) return;
-        $('drw-dt-left').value = pr.left;
-        $('drw-dt-right').value = pr.right;
-        $('drw-dt-back').value = pr.back;
-        refreshDrawer(false);
-        scheduleAutoSave();
-      });
     });
     document.querySelectorAll('input[name="drw-view"], input[name="drw-cabmode"]').forEach(el => {
       el.addEventListener('change', () => refreshDrawer(true));
@@ -6230,9 +6191,9 @@ module place_dt(mode) {
       'bin-gx', 'bin-gy', 'bin-hu', 'bin-divx', 'bin-divy', 'bin-eco-floor', 'bin-hopper-cut', 'bin-org-preset', 'bin-hcols', 'bin-hrows', 'bin-hdiam', 'bin-hdepth',
       'bin-card-preset', 'bin-scols', 'bin-srows', 'bin-sw', 'bin-sthick', 'bin-sdepth', 'bin-rack-slots', 'bin-lid-style', 'bin-wall', 'bin-magnets', 'bin-mag-fit',
       'drw-pull', 'drw-igx', 'drw-igy', 'drw-binu', 'drw-handle', 'drw-wallstyle', 'drw-hsize', 'drw-mount', 'drw-clear', 'drw-magnets',
-      'drw-dt-left', 'drw-dt-right', 'drw-dt-back', 'drw-dt-tol',
+      'drw-dt-back',
     ];
-    const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws'];
+    const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on'];
 
     const STORAGE_KEY = 'gridfinity_studio_autosave_v1';
     const AUTO_SAVE_IDS = new Set([...CONFIG_VALUE_IDS, ...CONFIG_CHECKBOX_IDS, 'cfg-name']);
@@ -6387,6 +6348,14 @@ module place_dt(mode) {
             if (typeof ctrl.checkboxes[id] !== 'boolean') continue;
             const el = $(id);
             if (el) el.checked = ctrl.checkboxes[id];
+          }
+        }
+        if (ctrl.values && typeof ctrl.values === 'object') {
+          if ((!ctrl.checkboxes || !('drw-dt-left-on' in ctrl.checkboxes)) && typeof ctrl.values['drw-dt-left'] === 'string') {
+            $('drw-dt-left-on').checked = ctrl.values['drw-dt-left'] !== 'none';
+          }
+          if ((!ctrl.checkboxes || !('drw-dt-right-on' in ctrl.checkboxes)) && typeof ctrl.values['drw-dt-right'] === 'string') {
+            $('drw-dt-right-on').checked = ctrl.values['drw-dt-right'] !== 'none';
           }
         }
 

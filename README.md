@@ -12,12 +12,11 @@ En frittstående, null-avhengighets 3D CAD-generator i nettleseren for **Gridfin
    - Skuffemål i millimeter med automatisk rutenett, sentrert fyllramme og automatisk oppdeling (*Bed Splitter*) for valgt 3D-printer (standard: **Creality SPARKX i7 — 260×260 mm**, pluss populære modeller fra Creality, Bambu Lab, Elegoo, Prusa, Anycubic, QIDI, Voron m.fl.).
    - Varianter: *Lettvekt* (4,65 mm), *Solid* (6,05 mm) og *Magnet* (7,85 mm med 6×2 mm lommer og valgfrie M3-hull).
 
-2. **Oppbevaringsbokser (8 varianter)**
-   - **Standardboks** (romdeling, finger-scoop, 45° støttefri etiketthylle)
-   - **Eco / Lettvekt** (helt flat innvendig bunn med 45° utsparte føtter — sparer ~45–55 % filament)
+2. **Oppbevaringsbokser (7 varianter)**
+   - **Standardboks** (romdeling, finger-scoop, 45° støttefri etiketthylle, eller egendefinerte skillevegger)
+   - **Eco / Lettvekt** (helt flat innvendig bunn med 45° utsparte føtter — sparer ~45–55 % filament, med valgfrie egendefinerte skillevegger)
    - **Smådel-trau** (åpen skrå forkant)
    - **Verktøy / Bits** (runde eller hex-hull for 1/4"-bits, AA/AAA, 3D-dyser, penner)
-   - **Kort & USB** (SD, microSD, USB-A/C, CR2032, kombi eller egendefinert)
    - **Verktøystativ** (stående finner for tang/kabel eller liggende V-vugger for skrutrekkere)
    - **Lokk / Deksel** (løftelist, innfelt fingergrep eller flatt stabelbart lokk)
    - **Solid blokk**

@@ -6,7 +6,7 @@
   <title>Gridfinity Studio | Helge Johnsen</title>
 
   <!-- Primary SEO & App Metadata -->
-  <meta name="description" content="Gratis 3D CAD-generator i nettleseren for Gridfinity (42 × 42 mm): lag skreddersydde baseplates med skuffemål og oppdeling, 8 typer oppbevaringsbokser, stablebare apotekerskuffer og skuffeplanlegger med direkte eksport til STL, OBJ og OpenSCAD.">
+  <meta name="description" content="Gratis 3D CAD-generator i nettleseren for Gridfinity (42 × 42 mm): lag skreddersydde baseplates med skuffemål og oppdeling, 7 typer oppbevaringsbokser, stablebare apotekerskuffer og skuffeplanlegger med direkte eksport til STL, OBJ og OpenSCAD.">
   <meta name="keywords" content="Gridfinity, Gridfinity generator, 3D-printing, 3D CAD, STL generator, OpenSCAD, baseplate, oppbevaringsbokser, apotekerskuff, apotekerbenk, skuffeorganisering, Creality SPARKX i7, Bambu Lab, Elegoo">
   <meta name="author" content="Helge Johnsen">
   <meta name="creator" content="Helge Johnsen">
@@ -41,7 +41,7 @@
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="3D-printet Gridfinity apotekerskap i matt sort og salviegrønn med antikk messing-håndtak ved siden av en magnetisk baseplate med oppbevaringsbokser, bits-holder og kort-/USB-modul.">
+  <meta property="og:image:alt" content="3D-printet Gridfinity apotekerskap i matt sort og salviegrønn med antikk messing-håndtak ved siden av en magnetisk baseplate med oppbevaringsbokser og bits-holder.">
   <meta property="og:image" content="https://gridfinity.helgejohnsen.no/assets/og-square.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1080">
@@ -65,7 +65,7 @@
     "alternateName": "Gridfinity Studio",
     "url": "https://gridfinity.helgejohnsen.no/",
     "image": "https://gridfinity.helgejohnsen.no/assets/og-image.jpg",
-    "description": "Frittstående 3D CAD-generator i nettleseren for Gridfinity (42 × 42 mm): baseplates med automatisk oppdeling, 8 typer oppbevaringsbokser, stablebare apotekerskuffer og 2D/3D skuffeplanlegger med vanntett STL-, OBJ- og OpenSCAD-eksport.",
+    "description": "Frittstående 3D CAD-generator i nettleseren for Gridfinity (42 × 42 mm): baseplates med automatisk oppdeling, 7 typer oppbevaringsbokser, stablebare apotekerskuffer og 2D/3D skuffeplanlegger med vanntett STL-, OBJ- og OpenSCAD-eksport.",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires WebGL and JavaScript",
@@ -248,6 +248,10 @@
       max-height: min(82vh, 560px);
       overflow-y: auto;
     }
+    [popover].details-popover {
+      width: min(400px, calc(100vw - 24px));
+      max-width: calc(100vw - 24px);
+    }
     .cswatch {
       width: 22px;
       height: 22px;
@@ -279,6 +283,11 @@
       [popover].color-popover {
         position-area: block-end span-inline-start;
         position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
+      [popover].details-popover {
+        margin: 0 0 8px 0;
+        position-area: block-start span-inline-end;
+        position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
       }
       [popover].info-popover::backdrop {
         background: transparent;
@@ -340,17 +349,17 @@
 
       <!-- Accessible Tabs (single row, horizontally scrollable on narrow viewports) -->
       <div id="main-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Generator-seksjoner" class="tablist-scroll gap-1 order-3 sm:order-2 w-full sm:w-auto -mb-px">
-        <button type="button" role="tab" id="tab-baseplate" aria-selected="true" focusgroupstart
+        <button type="button" role="tab" id="tab-drawer" aria-selected="true" focusgroupstart
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
-          1. Baseplate
+          1. Skuffer
         </button>
         <button type="button" role="tab" id="tab-bin" aria-selected="false"
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
           2. Bokser
         </button>
-        <button type="button" role="tab" id="tab-drawer" aria-selected="false"
+        <button type="button" role="tab" id="tab-baseplate" aria-selected="false"
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
-          3. Skuffer
+          3. Baseplate
         </button>
         <button type="button" role="tab" id="tab-planner" aria-selected="false"
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
@@ -452,10 +461,6 @@
             </svg>
           </button>
         </div>
-        <span id="manifold-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--content)] border ui-border font-semibold">
-          <span class="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true"></span>
-          <span>Manifold OK</span>
-        </span>
       </div>
     </div>
   </header>
@@ -471,7 +476,7 @@
       <div id="controls-column" class="min-w-0 lg:max-h-[calc(100vh-70px)] lg:overflow-y-auto lg:pr-1">
 
         <!-- PANEL 1: BASEPLATE GENERATOR -->
-        <section id="panel-baseplate" role="tabpanel" aria-labelledby="tab-baseplate" tabindex="0">
+        <section id="panel-baseplate" role="tabpanel" aria-labelledby="tab-baseplate" hidden="until-found">
           <div class="bg-[var(--card)] border ui-border rounded-xl p-3.5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-bold">Baseplate-generator</h2>
@@ -663,18 +668,17 @@
               <h2 class="text-sm font-bold">Oppbevaringsboks</h2>
               <button type="button" class="info-btn" popovertarget="pop-bin-info" aria-label="Om oppbevaringsbokser">?</button>
               <div id="pop-bin-info" popover="auto" class="info-popover space-y-1.5">
-                <p class="font-semibold">8 Gridfinity-bokstyper (41,5 mm, 0,25 mm klaring)</p>
+                <p class="font-semibold">7 Gridfinity-bokstyper (41,5 mm, 0,25 mm klaring)</p>
                 <p><strong>Standardboks:</strong> Romdeling, finger-scoop og 45° støttefri etikett-hylle.</p>
                 <p><strong>Smådel-trau:</strong> Skrå åpen forkant for rask plukk av skruer og mutre.</p>
                 <p><strong>Verktøy / Bits:</strong> Runde eller hex-hull for bits, batterier og dyser.</p>
                 <p><strong>Eco / Lettvekt:</strong> Helt flat innvendig bunn (uten grid) med utsparte føtter på undersiden — sparer ca. 45–55 % PLA.</p>
-                <p><strong>Kort &amp; USB:</strong> Rektangulære spor for SD, microSD, USB-A/C, CR2032 eller kombi.</p>
                 <p><strong>Verktøystativ:</strong> Stående tang-/kabelstativ (finner) eller liggende skrutrekker-vugge.</p>
                 <p><strong>Lokk / Deksel:</strong> Støvdeksel som klikker ned i stablekanten (løftelist, innfelt eller stabelbart).</p>
               </div>
             </div>
 
-            <!-- Bin type selector (4 original + 4 popular community variants) -->
+            <!-- Bin type selector -->
             <fieldset class="space-y-1.5">
               <legend class="text-xs font-semibold ui-label uppercase tracking-wide">Bokstype</legend>
               <div class="grid grid-cols-2 gap-1.5">
@@ -693,10 +697,6 @@
                 <label class="radio-card flex items-center gap-1.5 p-2 rounded-lg border bg-[var(--content)] text-xs font-semibold">
                   <input type="radio" name="bin-type" value="organizer">
                   <span>Verktøy / Bits</span>
-                </label>
-                <label class="radio-card flex items-center gap-1.5 p-2 rounded-lg border bg-[var(--content)] text-xs font-semibold">
-                  <input type="radio" name="bin-type" value="cards">
-                  <span>Kort &amp; USB</span>
                 </label>
                 <label class="radio-card flex items-center gap-1.5 p-2 rounded-lg border bg-[var(--content)] text-xs font-semibold">
                   <input type="radio" name="bin-type" value="rack">
@@ -730,10 +730,6 @@
                 <input id="bin-hu" type="number" min="2" max="12" step="1" value="4"
                   class="w-full rounded-lg border bg-[var(--content)] px-2 py-1.5 text-sm font-medium">
               </div>
-            </div>
-
-            <!-- Live height readout -->
-            <div id="bin-dim-summary" class="text-xs font-mono font-medium tabular-nums px-2.5 py-2 rounded-lg bg-[var(--content)] border ui-border flex flex-wrap justify-between gap-2">
             </div>
 
             <!-- Classic-specific options -->
@@ -774,6 +770,28 @@
                 </select>
               </div>
               <p class="text-xs ui-sub">Helt flat og glatt bunn inni boksen, med 45° utsparing under føttene — sparer ~45–55 % filament og printes uten støtte.</p>
+            </div>
+
+            <!-- Custom Divider Walls (Elements) for Eco & Classic -->
+            <div id="bin-elements-opts" class="space-y-2 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-semibold ui-label">Skillevegger (Elements)</span>
+                  <button type="button" popovertarget="pop-bin-el-info" class="info-btn" aria-label="Om skillevegger">?</button>
+                  <div id="pop-bin-el-info" popover="auto" class="info-popover space-y-1.5">
+                    <div class="font-semibold">Egendefinerte skillevegger</div>
+                    <p class="ui-sub">Legg inn tynne skillevegger i <strong>X</strong> (deler venstre/høyre) eller <strong>Y</strong> (deler front/bak) og dra skyveknappene for eksakt plassering og høyde.</p>
+                    <p class="ui-sub">Vegger kan krysse hverandre med ulike høyder og tykkelser. På <strong>Standardboks</strong> overstyrer egne vegger standard «Rom X/Y» så lenge minst én vegg er aktiv.</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btn-add-div-x"
+                    class="px-2 py-1 rounded-md text-[11px] font-semibold border ui-border bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">+ X-vegg</button>
+                  <button type="button" id="btn-add-div-y"
+                    class="px-2 py-1 rounded-md text-[11px] font-semibold border ui-border bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer">+ Y-vegg</button>
+                </div>
+              </div>
+              <div id="bin-elements-list" class="space-y-2"></div>
             </div>
 
             <!-- Hopper-specific options -->
@@ -826,46 +844,6 @@
                   <input type="radio" name="bin-hshape" value="circle">
                   <span>Rund</span>
                 </label>
-              </div>
-            </div>
-
-            <!-- Cards & USB slot holder options -->
-            <div id="bin-cards-opts" class="hidden space-y-2.5 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
-              <div>
-                <label for="bin-card-preset" class="block text-xs font-semibold ui-label mb-1">Kort / USB-oppsett</label>
-                <select id="bin-card-preset" class="w-full rounded-md border bg-[var(--card)] px-2 py-1.5 text-xs font-medium">
-                  <option value="combo" selected>Kombi (SD + microSD + USB-A)</option>
-                  <option value="sd">SD-kort (25×2,8 mm)</option>
-                  <option value="microsd">MicroSD-kort (12×1,6 mm)</option>
-                  <option value="usba">USB-A minnepenn (13,2×5,6 mm)</option>
-                  <option value="usbc">USB-C plugg (9,4×3,8 mm)</option>
-                  <option value="cr2032">CR2032 knappecelle (21×3,8 mm)</option>
-                  <option value="custom">Egendefinerte spor</option>
-                </select>
-              </div>
-              <div id="bin-cards-grid-fields" class="hidden grid-cols-2 gap-2">
-                <div>
-                  <label for="bin-scols" class="block text-xs font-semibold ui-label mb-1">Spor X</label>
-                  <input id="bin-scols" type="number" min="1" max="10" value="2" class="w-full rounded-md border bg-[var(--card)] px-2 py-1 text-sm font-medium">
-                </div>
-                <div>
-                  <label for="bin-srows" class="block text-xs font-semibold ui-label mb-1">Rader Y</label>
-                  <input id="bin-srows" type="number" min="1" max="12" value="4" class="w-full rounded-md border bg-[var(--card)] px-2 py-1 text-sm font-medium">
-                </div>
-                <div id="bin-cards-custom-dims" class="hidden col-span-2 grid-cols-3 gap-1.5">
-                  <div>
-                    <label for="bin-sw" class="block text-xs font-semibold ui-label mb-1">Bredde</label>
-                    <input id="bin-sw" type="number" min="3" max="80" step="0.5" value="25" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-xs font-medium">
-                  </div>
-                  <div>
-                    <label for="bin-sthick" class="block text-xs font-semibold ui-label mb-1">Tykkelse</label>
-                    <input id="bin-sthick" type="number" min="1.2" max="24" step="0.2" value="2.8" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-xs font-medium">
-                  </div>
-                  <div>
-                    <label for="bin-sdepth" class="block text-xs font-semibold ui-label mb-1">Dybde</label>
-                    <input id="bin-sdepth" type="number" min="3" max="60" step="1" value="15" class="w-full rounded-md border bg-[var(--card)] px-1.5 py-1 text-xs font-medium">
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -963,7 +941,7 @@
         </section>
 
         <!-- PANEL 3: APOTHECARY DRAWER SYSTEM (SKUFFEMODUL / APOTEKERBENK) -->
-        <section id="panel-drawer" role="tabpanel" aria-labelledby="tab-drawer" hidden="until-found">
+        <section id="panel-drawer" role="tabpanel" aria-labelledby="tab-drawer" tabindex="0">
           <div class="bg-[var(--card)] border ui-border rounded-xl p-3.5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <h2 class="text-sm font-bold">Skuffemodul (Apotekerbenk)</h2>
@@ -1009,7 +987,7 @@
                 <input id="drw-pull" type="range" min="0" max="100" step="5" value="55" class="w-full">
               </div>
               <label for="drw-show-sample" class="flex items-center gap-2 text-xs font-medium cursor-pointer">
-                <input type="checkbox" id="drw-show-sample" checked>
+                <input type="checkbox" id="drw-show-sample">
                 <span>Vis eksempelboks i skuffen</span>
               </label>
             </div>
@@ -1062,9 +1040,6 @@
               </label>
             </div>
 
-            <!-- Live Coupled Dimension Summary -->
-            <div id="drw-spec-summary" class="text-xs font-mono tabular-nums px-2.5 py-2 rounded-lg bg-[var(--content)] border ui-border space-y-1"></div>
-
             <!-- Separate Retro Apothecary Handle Settings -->
             <div class="space-y-2.5 pt-2 border-t ui-border">
               <div class="flex items-center justify-between gap-2">
@@ -1081,8 +1056,8 @@
                 <div>
                   <label for="drw-handle" class="block text-xs font-semibold ui-label mb-1">Håndtak</label>
                   <select id="drw-handle" class="w-full rounded-lg border bg-[var(--content)] px-2 py-1.5 text-xs font-medium">
-                    <option value="apothecary" selected>Separat skallhåndtak</option>
-                    <option value="notch">Innfelt utsparing</option>
+                    <option value="notch" selected>Innfelt utsparing</option>
+                    <option value="apothecary">Separat skallhåndtak</option>
                   </select>
                 </div>
                 <div>
@@ -1094,7 +1069,7 @@
                 </div>
               </div>
 
-              <div id="drw-handle-opts" class="space-y-2 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
+              <div id="drw-handle-opts" class="hidden space-y-2 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label for="drw-hsize" class="block text-xs font-semibold ui-label mb-1">Størrelse</label>
@@ -1421,13 +1396,27 @@
             </div>
           </div>
 
-          <!-- Compact Integrated Footer: Telemetry + Z-Slice Inspector -->
+          <!-- Compact Integrated Footer: Telemetry + Details Popover + Z-Slice Inspector -->
           <div class="px-3 py-2 border-t ui-border bg-[var(--card)] flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
               <div><span class="ui-sub">Mål:</span> <span id="stat-dims" class="font-mono font-semibold tabular-nums">—</span></div>
               <div><span class="ui-sub">PLA:</span> <span id="stat-filament" class="font-mono font-semibold tabular-nums">—</span></div>
               <div><span class="ui-sub">Tid:</span> <span id="stat-time" class="font-mono font-semibold tabular-nums">—</span></div>
               <div><span class="ui-sub">Mesh:</span> <span id="stat-mesh" class="font-mono font-semibold tabular-nums">—</span></div>
+              <button type="button" id="btn-open-details" popovertarget="pop-details"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border ui-border bg-[var(--content)] hover:border-[var(--primary)] font-semibold cursor-pointer">
+                <span>Detaljer</span>
+              </button>
+              <div id="pop-details" popover="auto" class="info-popover details-popover space-y-2">
+                <div class="flex items-center justify-between gap-2 pb-1.5 border-b ui-border">
+                  <span id="details-pop-title" class="font-bold text-xs">Detaljer</span>
+                  <button type="button" popovertarget="pop-details" popovertargetaction="hide" aria-label="Lukk detaljer"
+                    class="px-2 py-0.5 rounded border ui-border bg-[var(--content)] text-xs font-semibold hover:border-[var(--primary)] cursor-pointer">✕</button>
+                </div>
+                <div id="drw-spec-summary" class="text-xs font-mono tabular-nums space-y-1.5"></div>
+                <div id="bin-dim-summary" class="hidden text-xs font-mono tabular-nums space-y-1.5"></div>
+                <div id="bp-dim-summary" class="hidden text-xs font-mono tabular-nums space-y-1.5"></div>
+              </div>
             </div>
             <div class="flex items-center gap-2 flex-1 min-w-[200px] max-w-[340px]">
               <label for="slice-z" class="font-semibold ui-label whitespace-nowrap">Z-snitt:</label>
@@ -2263,16 +2252,6 @@
       return tris;
     }
 
-    const CARD_SLOT_PRESETS = {
-      combo:   { label: 'Kombi (SD + microSD + USB-A)', mode: 'combo', slotW: 25.0, slotThick: 2.8, slotDepth: 15.0, slotCols: 2, slotRows: 3 },
-      sd:      { label: 'SD-kort (25×2,8 mm)',           mode: 'grid',  slotW: 25.0, slotThick: 2.8, slotDepth: 16.0, slotCols: 2, slotRows: 4 },
-      microsd: { label: 'MicroSD-kort (12×1,6 mm)',      mode: 'grid',  slotW: 12.0, slotThick: 1.6, slotDepth: 9.5,  slotCols: 4, slotRows: 5 },
-      usba:    { label: 'USB-A minnepenn (13,2×5,6 mm)', mode: 'grid',  slotW: 13.2, slotThick: 5.6, slotDepth: 15.0, slotCols: 4, slotRows: 3 },
-      usbc:    { label: 'USB-C plugg (9,4×3,8 mm)',      mode: 'grid',  slotW: 9.4,  slotThick: 3.8, slotDepth: 11.0, slotCols: 5, slotRows: 4 },
-      cr2032:  { label: 'CR2032 knappecelle (21×3,8 mm)',mode: 'grid',  slotW: 21.0, slotThick: 3.8, slotDepth: 12.0, slotCols: 2, slotRows: 4 },
-      custom:  { label: 'Egendefinerte spor',            mode: 'grid',  slotW: 20.0, slotThick: 3.0, slotDepth: 14.0, slotCols: 2, slotRows: 4 },
-    };
-
     function buildCompartmentDeck(mesh, { outer2D, outerVerts, zDeck, compXBounds, compYBounds, onCompartment }) {
       const xs = [];
       for (const [a, b] of compXBounds) xs.push(a, b);
@@ -2298,13 +2277,242 @@
       }
     }
 
-    function buildEcoBin(mesh, feet, { H, wallT, stackingLip, ecoFloorT, segs }) {
+    function getBinInnerMetrics({ gx = 2, gy = 1, heightU = 4, binType = 'eco', wallThickness = 1.2, stackingLip = true, ecoFloorT = 1.0 } = {}) {
+      const H = Math.max(2, heightU) * SPEC.HEIGHT_UNIT;
+      const rawWall = Math.max(0.95, Math.min(3.5, Number(wallThickness) || 1.2));
+      const wallT = binType === 'eco' ? Math.max(0.95, Math.min(2.2, rawWall)) : rawWall;
+      const insetBot = SPEC.LIP_TOP_FLAT + SPEC.LIP_CHAMFER_TOP + SPEC.LIP_CHAMFER_BOT;
+      const innerInset = stackingLip ? (insetBot > wallT + 0.05 ? wallT : insetBot) : wallT;
+      const zTop = stackingLip ? (insetBot > wallT + 0.05 ? +(H - (insetBot - wallT)).toFixed(4) : H) : H;
+      const zFloor = binType === 'eco' ? +(SPEC.FOOT_H + Math.max(0.8, Math.min(1.8, Number(ecoFloorT) || 1.0))).toFixed(4) : SPEC.DEFAULT_FLOOR_Z;
+      const binW = gx * SPEC.PITCH - 2 * SPEC.BIN_CLEARANCE;
+      const binD = gy * SPEC.PITCH - 2 * SPEC.BIN_CLEARANCE;
+      const halfInX = +(binW / 2 - innerInset).toFixed(4);
+      const halfInY = +(binD / 2 - innerInset).toFixed(4);
+      const rIn = +Math.max(0.4, SPEC.BIN_CORNER_R - innerInset).toFixed(4);
+      const zMaxDiv = +(zTop - 0.3).toFixed(4);
+      const maxDivH = +Math.max(2.0, zMaxDiv - zFloor).toFixed(2);
+      return { H, wallT, innerInset, zTop, zFloor, zMaxDiv, maxDivH, halfInX, halfInY, rIn, innerW: +(halfInX * 2).toFixed(2), innerD: +(halfInY * 2).toFixed(2) };
+    }
+
+    function buildCustomDividedCavity(mesh, { inner2D, innerTopVerts, zFloor, zTop, customDividers, segs }) {
+      const eps = 1e-4;
+      const zMaxDiv = +(zTop - 0.3).toFixed(4);
+      const maxDivH = zMaxDiv - zFloor;
+      if (!Array.isArray(customDividers) || customDividers.length === 0 || maxDivH < 1.5) {
+        const vFloorInner = liftLoop(mesh, inner2D, zFloor);
+        mesh.stitchLoops(vFloorInner, innerTopVerts, false);
+        mesh.capLoopFan(vFloorInner, 0, 0, zFloor, true);
+        return;
+      }
+
+      const perCorner = segs + 1;
+      const halfInX = inner2D[0][0];
+      const yFlatMax = inner2D[0][1];
+      const xFlatMax = inner2D[segs][0];
+      const halfInY = inner2D[segs][1];
+      const xFlatMin = inner2D[segs + 1][0];
+      const yFlatMin = inner2D[2 * segs + 2][1];
+
+      const xDivs = [], yDivs = [];
+      const zSet = [zFloor, zMaxDiv];
+      for (const d of customDividers) {
+        if (!d || (d.axis !== 'x' && d.axis !== 'y')) continue;
+        const thick = Math.max(0.8, Math.min(2.4, Number(d.thickness ?? 1.2)));
+        const halfT = thick / 2;
+        const pct = Math.max(5, Math.min(95, Number(d.posPct ?? 50))) / 100;
+        const hPct = Math.max(15, Math.min(100, Number(d.heightPct ?? 100))) / 100;
+        const zDiv = hPct >= 0.995 ? zMaxDiv : +(zFloor + Math.max(2.0, maxDivH * hPct)).toFixed(4);
+        const clampedZ = Math.min(zMaxDiv, zDiv);
+        if (d.axis === 'x') {
+          const minC = xFlatMin + halfT + 0.35, maxC = xFlatMax - halfT - 0.35;
+          if (maxC <= minC + 0.1) continue;
+          const cx = +(minC + (maxC - minC) * pct).toFixed(4);
+          xDivs.push({ a: +(cx - halfT).toFixed(4), b: +(cx + halfT).toFixed(4), z: clampedZ });
+          zSet.push(clampedZ);
+        } else {
+          const minC = yFlatMin + halfT + 0.35, maxC = yFlatMax - halfT - 0.35;
+          if (maxC <= minC + 0.1) continue;
+          const cy = +(minC + (maxC - minC) * pct).toFixed(4);
+          yDivs.push({ a: +(cy - halfT).toFixed(4), b: +(cy + halfT).toFixed(4), z: clampedZ });
+          zSet.push(clampedZ);
+        }
+      }
+
+      if (xDivs.length === 0 && yDivs.length === 0) {
+        const vFloorInner = liftLoop(mesh, inner2D, zFloor);
+        mesh.stitchLoops(vFloorInner, innerTopVerts, false);
+        mesh.capLoopFan(vFloorInner, 0, 0, zFloor, true);
+        return;
+      }
+
+      const sortUniq = (arr, tol = 5e-3) => {
+        const s = [...arr].sort((a, b) => a - b);
+        const out = [s[0]];
+        for (let i = 1; i < s.length; i++) if (s[i] - out[out.length - 1] > tol) out.push(s[i]);
+        return out;
+      };
+
+      const xs = [-halfInX, ...sortUniq([xFlatMin, ...xDivs.flatMap(d => [d.a, d.b]), xFlatMax], 5e-3), halfInX];
+      xs[1] = xFlatMin;
+      xs[xs.length - 2] = xFlatMax;
+      const ys = [-halfInY, ...sortUniq([yFlatMin, ...yDivs.flatMap(d => [d.a, d.b]), yFlatMax], 5e-3), halfInY];
+      ys[1] = yFlatMin;
+      ys[ys.length - 2] = yFlatMax;
+
+      const allZs = sortUniq(zSet, 5e-3);
+      allZs[0] = zFloor;
+      allZs[allZs.length - 1] = zMaxDiv;
+      const snapZ = z => {
+        let best = allZs[0], bestD = Math.abs(z - best);
+        for (let i = 1; i < allZs.length; i++) {
+          const dd = Math.abs(z - allZs[i]);
+          if (dd < bestD) { best = allZs[i]; bestD = dd; }
+        }
+        return best;
+      };
+      for (const d of xDivs) d.z = snapZ(d.z);
+      for (const d of yDivs) d.z = snapZ(d.z);
+
+      const nX = xs.length - 1, nY = ys.length - 1;
+
+      const isCornerCell = (c, r) => (c === 0 || c === nX - 1) && (r === 0 || r === nY - 1);
+      const cellZ = Array.from({ length: nY }, (_, r) => {
+        const ym = (ys[r] + ys[r + 1]) / 2;
+        return Array.from({ length: nX }, (_, c) => {
+          if (isCornerCell(c, r)) return zFloor;
+          const xm = (xs[c] + xs[c + 1]) / 2;
+          let z = zFloor;
+          for (const d of xDivs) if (xm > d.a + eps && xm < d.b - eps) z = Math.max(z, d.z);
+          for (const d of yDivs) if (ym > d.a + eps && ym < d.b - eps) z = Math.max(z, d.z);
+          return z;
+        });
+      });
+
+      // A. Top transition band (zMaxDiv -> zTop) along inner2D (exact 1:1 match with innerTopVerts!)
+      const emitTopWallFan = (vTopA, vTopB, ptsAtMaxDiv) => {
+        const botV = ptsAtMaxDiv.map(([x, y]) => mesh.addVertex(x, y, zMaxDiv));
+        mesh.addTri(vTopA, vTopB, botV[botV.length - 1]);
+        for (let k = botV.length - 2; k >= 0; k--) mesh.addTri(vTopA, botV[k + 1], botV[k]);
+      };
+
+      // Corner arcs: top band (zMaxDiv -> zTop), stacked vertical wall (zFloor -> zMaxDiv), and floor fan at zFloor
+      const cornerCenters = [
+        [xFlatMax, yFlatMax], // Corner 0: TR
+        [xFlatMin, yFlatMax], // Corner 1: TL
+        [xFlatMin, yFlatMin], // Corner 2: BL
+        [xFlatMax, yFlatMin], // Corner 3: BR
+      ];
+      for (let ci = 0; ci < 4; ci++) {
+        const base = ci * perCorner;
+        const [ccx, ccy] = cornerCenters[ci];
+        const vCenterFloor = mesh.addVertex(ccx, ccy, zFloor);
+        for (let s = 0; s < segs; s++) {
+          const iA = base + s, iB = base + s + 1;
+          const pA = inner2D[iA], pB = inner2D[iB];
+          const vTopA = innerTopVerts[iA], vTopB = innerTopVerts[iB];
+          const vMaxA = mesh.addVertex(pA[0], pA[1], zMaxDiv), vMaxB = mesh.addVertex(pB[0], pB[1], zMaxDiv);
+          mesh.addQuad(vMaxA, vTopA, vTopB, vMaxB);
+          for (let kz = 0; kz < allZs.length - 1; kz++) {
+            const z0 = allZs[kz], z1 = allZs[kz + 1];
+            mesh.addQuadPts([pA[0], pA[1], z0], [pA[0], pA[1], z1], [pB[0], pB[1], z1], [pB[0], pB[1], z0]);
+          }
+          mesh.addTri(vCenterFloor, mesh.addVertex(pA[0], pA[1], zFloor), mesh.addVertex(pB[0], pB[1], zFloor));
+        }
+      }
+
+      // 4 straight walls top band (zMaxDiv -> zTop): Back, Left, Front, Right
+      const backPts = []; for (let c = nX - 1; c >= 1; c--) backPts.push([xs[c], halfInY]);
+      emitTopWallFan(innerTopVerts[segs], innerTopVerts[segs + 1], backPts);
+      const leftPts = []; for (let r = nY - 1; r >= 1; r--) leftPts.push([-halfInX, ys[r]]);
+      emitTopWallFan(innerTopVerts[2 * segs + 1], innerTopVerts[2 * segs + 2], leftPts);
+      const frontPts = []; for (let c = 1; c <= nX - 1; c++) frontPts.push([xs[c], -halfInY]);
+      emitTopWallFan(innerTopVerts[3 * segs + 2], innerTopVerts[3 * segs + 3], frontPts);
+      const rightPts = []; for (let r = 1; r <= nY - 1; r++) rightPts.push([halfInX, ys[r]]);
+      emitTopWallFan(innerTopVerts[4 * segs + 3], innerTopVerts[0], rightPts);
+
+      // B. Straight inner bin walls from cellZ -> zMaxDiv (split at allZs so zero T-junctions!)
+      for (let c = 1; c <= nX - 2; c++) {
+        // Front wall (y = -halfInY, r = 0, inward +Y)
+        for (let kz = 0; kz < allZs.length - 1; kz++) {
+          const z0 = allZs[kz], z1 = allZs[kz + 1];
+          if (z0 >= cellZ[0][c] - eps) {
+            mesh.addQuadPts([xs[c], -halfInY, z0], [xs[c], -halfInY, z1], [xs[c + 1], -halfInY, z1], [xs[c + 1], -halfInY, z0]);
+          }
+        }
+        // Back wall (y = +halfInY, r = nY - 1, inward -Y)
+        for (let kz = 0; kz < allZs.length - 1; kz++) {
+          const z0 = allZs[kz], z1 = allZs[kz + 1];
+          if (z0 >= cellZ[nY - 1][c] - eps) {
+            mesh.addQuadPts([xs[c + 1], halfInY, z0], [xs[c + 1], halfInY, z1], [xs[c], halfInY, z1], [xs[c], halfInY, z0]);
+          }
+        }
+      }
+      for (let r = 1; r <= nY - 2; r++) {
+        // Right wall (x = +halfInX, c = nX - 1, inward -X)
+        for (let kz = 0; kz < allZs.length - 1; kz++) {
+          const z0 = allZs[kz], z1 = allZs[kz + 1];
+          if (z0 >= cellZ[r][nX - 1] - eps) {
+            mesh.addQuadPts([halfInX, ys[r], z0], [halfInX, ys[r], z1], [halfInX, ys[r + 1], z1], [halfInX, ys[r + 1], z0]);
+          }
+        }
+        // Left wall (x = -halfInX, c = 0, inward +X)
+        for (let kz = 0; kz < allZs.length - 1; kz++) {
+          const z0 = allZs[kz], z1 = allZs[kz + 1];
+          if (z0 >= cellZ[r][0] - eps) {
+            mesh.addQuadPts([-halfInX, ys[r + 1], z0], [-halfInX, ys[r + 1], z1], [-halfInX, ys[r], z1], [-halfInX, ys[r], z0]);
+          }
+        }
+      }
+
+      // C. Horizontal floor & divider top quads (+Z upward)
+      for (let r = 0; r < nY; r++) {
+        for (let c = 0; c < nX; c++) {
+          if (isCornerCell(c, r)) continue;
+          const z = cellZ[r][c];
+          mesh.addQuadPts([xs[c], ys[r], z], [xs[c + 1], ys[r], z], [xs[c + 1], ys[r + 1], z], [xs[c], ys[r + 1], z]);
+        }
+      }
+
+      // D. Vertical divider riser walls between every adjacent cell pair with different heights (split at allZs!)
+      for (let r = 0; r < nY; r++) {
+        for (let c = 0; c < nX - 1; c++) {
+          if (isCornerCell(c, r) || isCornerCell(c + 1, r)) continue;
+          const zL = cellZ[r][c], zR = cellZ[r][c + 1];
+          if (Math.abs(zL - zR) <= eps) continue;
+          const x = xs[c + 1], zLo = Math.min(zL, zR), zHi = Math.max(zL, zR);
+          for (let kz = 0; kz < allZs.length - 1; kz++) {
+            const z0 = allZs[kz], z1 = allZs[kz + 1];
+            if (z0 < zLo - eps || z1 > zHi + eps) continue;
+            if (zL > zR) mesh.addQuadPts([x, ys[r], z0], [x, ys[r + 1], z0], [x, ys[r + 1], z1], [x, ys[r], z1]); // +X
+            else mesh.addQuadPts([x, ys[r], z0], [x, ys[r], z1], [x, ys[r + 1], z1], [x, ys[r + 1], z0]);         // -X
+          }
+        }
+      }
+      for (let r = 0; r < nY - 1; r++) {
+        for (let c = 0; c < nX; c++) {
+          if (isCornerCell(c, r) || isCornerCell(c, r + 1)) continue;
+          const zF = cellZ[r][c], zB = cellZ[r + 1][c];
+          if (Math.abs(zF - zB) <= eps) continue;
+          const y = ys[r + 1], zLo = Math.min(zF, zB), zHi = Math.max(zF, zB);
+          for (let kz = 0; kz < allZs.length - 1; kz++) {
+            const z0 = allZs[kz], z1 = allZs[kz + 1];
+            if (z0 < zLo - eps || z1 > zHi + eps) continue;
+            if (zF > zB) mesh.addQuadPts([xs[c], y, z0], [xs[c], y, z1], [xs[c + 1], y, z1], [xs[c + 1], y, z0]); // +Y
+            else mesh.addQuadPts([xs[c], y, z0], [xs[c + 1], y, z0], [xs[c + 1], y, z1], [xs[c], y, z1]);         // -Y
+          }
+        }
+      }
+    }
+
+    function buildEcoBin(mesh, feet, { H, wallT, stackingLip, ecoFloorT, customDividers = [], segs }) {
       const ecoWall = Math.max(0.95, Math.min(2.2, wallT));
       const floorT = Math.max(0.8, Math.min(1.8, Number(ecoFloorT) || 1.0));
       const top = buildOuterWallAndLip(mesh, { ...feet, H, wallT: ecoWall, stackingLip, segs });
 
       let inner2D = top.topBoundary2D;
       let innerTopVerts = top.topBoundaryVerts;
+      const innerInset = top.innerInset;
       if (!stackingLip) {
         const rWallInner = Math.max(0.4, SPEC.BIN_CORNER_R - ecoWall);
         inner2D = roundedRect2D(0, 0, feet.halfW - ecoWall, feet.halfD - ecoWall, rWallInner, segs);
@@ -2313,131 +2521,17 @@
       }
 
       const zFlatFloor = +(SPEC.FOOT_H + floorT).toFixed(4);
-      const vFloorInner = liftLoop(mesh, inner2D, zFlatFloor);
-      mesh.stitchLoops(vFloorInner, innerTopVerts, false);
-      mesh.capLoopFan(vFloorInner, 0, 0, zFlatFloor, true);
-      return mesh;
-    }
-
-    function buildCardHolderBin(mesh, feet, {
-      gx, gy, H, wallT, stackingLip, cardPreset, slotCols, slotRows, slotW, slotThick, slotDepth, segs,
-    }) {
-      const top = buildOuterWallAndLip(mesh, { ...feet, H, wallT, stackingLip, segs });
-      const zDeck = top.zTopBoundary;
-      const maxDepth = Math.max(2.5, zDeck - (SPEC.FOOT_H + 1.4));
-      const rInner = Math.max(0.4, SPEC.BIN_CORNER_R - top.innerInset);
-      const cavInset = Math.max(top.innerInset + rInner * (1 - Math.SQRT1_2) + 0.3, 2.8);
-      const cavW = feet.binW - 2 * cavInset, cavD = feet.binD - 2 * cavInset;
-      const deckX0 = +(-cavW / 2).toFixed(4), deckX1 = +(cavW / 2).toFixed(4);
-      const deckY0 = +(-cavD / 2).toFixed(4), deckY1 = +(cavD / 2).toFixed(4);
-      const minWeb = 1.8;
-
-      function fitRowXSlots(w, desiredCols) {
-        const clampedW = Math.max(3.0, Math.min(w, cavW - 2 * minWeb));
-        const maxCols = Math.max(1, Math.floor((cavW + minWeb) / (clampedW + minWeb)));
-        const cols = desiredCols ? Math.max(1, Math.min(desiredCols, maxCols)) : maxCols;
-        const gap = cols > 1 ? Math.max(minWeb, Math.min(4.0, (cavW - cols * clampedW) / (cols + 1))) : 0;
-        const totalSpan = cols * clampedW + (cols - 1) * gap;
-        const xStart = -totalSpan / 2;
-        const slots = [];
-        for (let c = 0; c < cols; c++) {
-          const a = +(xStart + c * (clampedW + gap)).toFixed(4);
-          const b = +(a + clampedW).toFixed(4);
-          if (a > deckX0 + 0.4 && b < deckX1 - 0.4) slots.push([a, b]);
-          else {
-            const safeA = +(deckX0 + 0.8).toFixed(4), safeB = +(deckX1 - 0.8).toFixed(4);
-            if (safeB - safeA >= 2.0) slots.push([safeA, safeB]);
-          }
-        }
-        return slots;
-      }
-
-      const rowDefs = [];
-      if (cardPreset === 'combo') {
-        const patterns = [
-          { w: 12.0, t: 1.6, d: 9.5 },
-          { w: 25.0, t: 2.8, d: 15.5 },
-          { w: 13.2, t: 5.6, d: 14.5 },
-        ];
-        const repeats = Math.max(1, Math.min(4, gy));
-        let usedD = 0;
-        for (let r = 0; r < repeats; r++) {
-          for (const pat of patterns) {
-            const add = (rowDefs.length > 0 ? 2.6 : 0) + pat.t;
-            if (usedD + add <= cavD - 2.4) {
-              rowDefs.push({ thick: pat.t, depth: Math.min(pat.d, maxDepth), xSlots: fitRowXSlots(pat.w, null) });
-              usedD += add;
-            }
-          }
-        }
-        if (rowDefs.length === 0) rowDefs.push({ thick: 2.8, depth: Math.min(14, maxDepth), xSlots: fitRowXSlots(25.0, 1) });
-      } else {
-        const preset = CARD_SLOT_PRESETS[cardPreset] || CARD_SLOT_PRESETS.sd;
-        const w = cardPreset === 'custom' ? Math.max(3.0, Math.min(100, Number(slotW) || 20)) : preset.slotW;
-        const t = cardPreset === 'custom' ? Math.max(1.2, Math.min(30, Number(slotThick) || 3)) : preset.slotThick;
-        const d = cardPreset === 'custom' ? Math.max(2.5, Number(slotDepth) || 14) : preset.slotDepth;
-        const clampedT = Math.min(t, cavD - 2 * minWeb);
-        const maxRows = Math.max(1, Math.floor((cavD - 1.6 + minWeb) / (clampedT + minWeb)));
-        const rows = Math.max(1, Math.min(Math.round(slotRows) || preset.slotRows, maxRows));
-        const xSlots = fitRowXSlots(w, Math.round(slotCols) || preset.slotCols);
-        for (let r = 0; r < rows; r++) rowDefs.push({ thick: clampedT, depth: Math.min(d, maxDepth), xSlots });
-      }
-
-      const totalThick = rowDefs.reduce((s, r) => s + r.thick, 0);
-      const gapY = (cavD - totalThick) / (rowDefs.length + 1);
-      let curY = deckY0 + gapY;
-      const rowsSpec = rowDefs.map(r => {
-        const y0 = +curY.toFixed(4), y1 = +(curY + r.thick).toFixed(4);
-        curY = y1 + gapY;
-        const xs = [deckX0];
-        for (const [a, b] of r.xSlots) xs.push(a, b);
-        xs.push(deckX1);
-        return { y0, y1, depth: r.depth, xSlots: r.xSlots, xs };
+      buildCustomDividedCavity(mesh, {
+        inner2D,
+        innerTopVerts,
+        halfInX: feet.halfW - innerInset,
+        halfInY: feet.halfD - innerInset,
+        rIn: Math.max(0.4, SPEC.BIN_CORNER_R - innerInset),
+        zFloor: zFlatFloor,
+        zTop: top.zTopBoundary,
+        customDividers,
+        segs,
       });
-
-      function addDeckStripY(xsA, yA, xsB, yB) {
-        let ia = 0, ib = 0;
-        while (ia < xsA.length - 1 || ib < xsB.length - 1) {
-          const advA = ib >= xsB.length - 1 || (ia < xsA.length - 1 && xsA[ia + 1] <= xsB[ib + 1]);
-          if (advA) { mesh.addTriPts([xsA[ia], yA, zDeck], [xsA[ia + 1], yA, zDeck], [xsB[ib], yB, zDeck]); ia++; }
-          else { mesh.addTriPts([xsA[ia], yA, zDeck], [xsB[ib + 1], yB, zDeck], [xsB[ib], yB, zDeck]); ib++; }
-        }
-      }
-
-      const sideYs = [deckY0];
-      for (const r of rowsSpec) sideYs.push(r.y0, r.y1);
-      sideYs.push(deckY1);
-      const firstXs = rowsSpec[0].xs, lastXs = rowsSpec[rowsSpec.length - 1].xs;
-      const deckLoop2D = [];
-      for (let i = 0; i < firstXs.length - 1; i++) deckLoop2D.push([firstXs[i], deckY0]);
-      for (let i = 0; i < sideYs.length - 1; i++) deckLoop2D.push([deckX1, sideYs[i]]);
-      for (let i = lastXs.length - 1; i > 0; i--) deckLoop2D.push([lastXs[i], deckY1]);
-      for (let i = sideYs.length - 1; i > 0; i--) deckLoop2D.push([deckX0, sideYs[i]]);
-
-      zipAnnulus(mesh, top.topBoundary2D, top.topBoundaryVerts, deckLoop2D, liftLoop(mesh, deckLoop2D, zDeck), true);
-      for (let i = 0; i < firstXs.length - 1; i++) {
-        mesh.addQuadPts([firstXs[i], deckY0, zDeck], [firstXs[i + 1], deckY0, zDeck], [firstXs[i + 1], rowsSpec[0].y0, zDeck], [firstXs[i], rowsSpec[0].y0, zDeck]);
-      }
-      for (let r = 0; r < rowsSpec.length; r++) {
-        const { y0, y1, depth, xs } = rowsSpec[r];
-        const zBot = +(zDeck - depth).toFixed(4);
-        for (let i = 0; i < xs.length - 1; i++) {
-          const xa = xs[i], xb = xs[i + 1];
-          if (i % 2 === 1) {
-            const tL = liftLoop(mesh, [[xa, y0], [xb, y0], [xb, y1], [xa, y1]], zDeck);
-            const bL = liftLoop(mesh, [[xa, y0], [xb, y0], [xb, y1], [xa, y1]], zBot);
-            mesh.stitchLoops(bL, tL, false);
-            mesh.addQuad(bL[0], bL[1], bL[2], bL[3]);
-          } else {
-            mesh.addQuadPts([xa, y0, zDeck], [xb, y0, zDeck], [xb, y1, zDeck], [xa, y1, zDeck]);
-          }
-        }
-        if (r < rowsSpec.length - 1) addDeckStripY(xs, y1, rowsSpec[r + 1].xs, rowsSpec[r + 1].y0);
-      }
-      const lastRow = rowsSpec[rowsSpec.length - 1];
-      for (let i = 0; i < lastXs.length - 1; i++) {
-        mesh.addQuadPts([lastXs[i], lastRow.y1, zDeck], [lastXs[i + 1], lastRow.y1, zDeck], [lastXs[i + 1], deckY1, zDeck], [lastXs[i], deckY1, zDeck]);
-      }
       return mesh;
     }
 
@@ -2594,7 +2688,7 @@
         hopperCutoutRatio = 0.55,
         holeCols = 4, holeRows = 2, holeDiameter = 6.8, holeDepth = 15.0, holeShape = 'hex',
         ecoFloorT = 1.0,
-        cardPreset = 'combo', slotCols = 2, slotRows = 4, slotW = 25.0, slotThick = 2.8, slotDepth = 15.0,
+        customDividers = [],
         rackStyle = 'fins', rackSlots = 4,
         lidStyle = 'handle',
         cornerSegs = 4,
@@ -2618,11 +2712,7 @@
       }
 
       if (binType === 'eco') {
-        return buildEcoBin(mesh, feet, { gx, gy, H, wallT, stackingLip, ecoFloorT, segs });
-      }
-
-      if (binType === 'cards') {
-        return buildCardHolderBin(mesh, feet, { gx, gy, H, wallT, stackingLip, cardPreset, slotCols, slotRows, slotW, slotThick, slotDepth, segs });
+        return buildEcoBin(mesh, feet, { gx, gy, H, wallT, stackingLip, ecoFloorT, customDividers, segs });
       }
 
       if (binType === 'rack') {
@@ -2701,6 +2791,26 @@
 
       // Classic Bin
       const top = buildOuterWallAndLip(mesh, { ...feet, H, wallT, stackingLip, segs });
+      if (Array.isArray(customDividers) && customDividers.length > 0) {
+        let inner2D = top.topBoundary2D;
+        let innerTopVerts = top.topBoundaryVerts;
+        if (!stackingLip) {
+          const rWallInner = Math.max(0.4, SPEC.BIN_CORNER_R - wallT);
+          inner2D = roundedRect2D(0, 0, feet.halfW - wallT, feet.halfD - wallT, rWallInner, segs);
+          innerTopVerts = liftLoop(mesh, inner2D, top.zTopBoundary);
+          zipAnnulus(mesh, top.topBoundary2D, top.topBoundaryVerts, inner2D, innerTopVerts, true);
+        }
+        buildCustomDividedCavity(mesh, {
+          inner2D,
+          innerTopVerts,
+          zFloor,
+          zTop: top.zTopBoundary,
+          customDividers,
+          segs,
+        });
+        return mesh;
+      }
+
       const zDeck = top.zTopBoundary;
       const rInner = Math.max(0.4, SPEC.BIN_CORNER_R - top.innerInset);
       const cavInset = top.innerInset + rInner * (1 - Math.SQRT1_2) + 0.15;
@@ -2781,7 +2891,40 @@
 
     function generateBinOpenSCAD(p) {
       const effH = p.binType === 'lid' ? 7.0 : p.heightU * 7;
-      return `// Gridfinity Bin (${p.gx}x${p.gy}x${p.binType === 'lid' ? '1U (Lokk)' : `${p.heightU}U`}, type: ${p.binType})\n$fn = 32;\ngx = ${p.gx}; gy = ${p.gy}; height_u = ${p.binType === 'lid' ? 1 : p.heightU};\nbin_w = gx*42 - 0.5; bin_d = gy*42 - 0.5; bin_h = ${effH};\nwall_t = ${p.wallThickness}; stacking_lip = ${p.stackingLip ? 'true' : 'false'};\nmagnets = "${p.binType === 'eco' ? 'none' : p.magnets}"; bin_type = "${p.binType}";\ndiv_x = ${p.divX}; div_y = ${p.divY}; eco_floor_t = ${p.ecoFloorT || 1.0};\nslot_cols = ${p.slotCols || 2}; slot_rows = ${p.slotRows || 4}; slot_w = ${p.slotW || 25}; slot_thick = ${p.slotThick || 2.8}; slot_depth = ${p.slotDepth || 15};\nrack_style = "${p.rackStyle || 'fins'}"; rack_slots = ${p.rackSlots || 4}; lid_style = "${p.lidStyle || 'handle'}";\n\nmodule rrect(w,d,r) { offset(r=r) square([w-2*r, d-2*r], center=true); }\nmodule foot() {\n  hull() { linear_extrude(0.01) rrect(35.6,35.6,0.8); translate([0,0,0.8]) linear_extrude(0.01) rrect(37.2,37.2,1.6); }\n  translate([0,0,0.8]) linear_extrude(1.8) rrect(37.2,37.2,1.6);\n  hull() { translate([0,0,2.6]) linear_extrude(0.01) rrect(37.2,37.2,1.6); translate([0,0,4.75]) linear_extrude(0.01) rrect(41.5,41.5,3.75); }\n}\ndifference() {\n  union() {\n    for (ix=[0:gx-1], iy=[0:gy-1]) translate([-(gx*42)/2+(ix+0.5)*42, -(gy*42)/2+(iy+0.5)*42, 0]) foot();\n    translate([0,0,4.75]) linear_extrude((bin_type=="rack"?7.0:bin_h) - 4.75 + (stacking_lip && bin_type!="rack" && bin_type!="hopper"?4.15:0)) rrect(bin_w, bin_d, 3.75);\n    if (bin_type == "rack" && rack_style == "fins") { cw = bin_w-3; ft = 2.2; g = (cw-(rack_slots+1)*ft)/rack_slots; for (i=[0:rack_slots]) translate([-cw/2+i*(ft+g)+ft/2, 0, 7+(bin_h-7)/2]) cube([ft, bin_d-3, bin_h-7], center=true); }\n    if (bin_type == "lid" && lid_style == "handle") translate([0,0,bin_h+2.75]) cube([min(bin_w*0.5,46), 8, 5.5], center=true);\n  }\n  if (magnets != "none") for (ix=[0:gx-1], iy=[0:gy-1])\n    if (magnets=="all" || ((ix==0||ix==gx-1)&&(iy==0||iy==gy-1)))\n      for (sx=[-13,13], sy=[-13,13]) translate([-(gx*42)/2+(ix+0.5)*42+sx, -(gy*42)/2+(iy+0.5)*42+sy, -0.05]) cylinder(d=6.5, h=2.45);\n  if (bin_type == "classic") {\n    cw = (bin_w - 2*(wall_t+1.0) - (div_x-1)*1.2)/div_x;\n    cd = (bin_d - 2*(wall_t+1.0) - (div_y-1)*1.2)/div_y;\n    for (c=[0:div_x-1], r=[0:div_y-1])\n      translate([-(bin_w-2*(wall_t+1.0))/2 + c*(cw+1.2) + cw/2, -(bin_d-2*(wall_t+1.0))/2 + r*(cd+1.2) + cd/2, 7.0])\n        linear_extrude(bin_h) square([cw, cd], center=true);\n  }\n  if (bin_type == "eco") {\n    translate([0,0,4.75+eco_floor_t]) linear_extrude(bin_h) rrect(bin_w-2*wall_t, bin_d-2*wall_t, max(0.5,3.75-wall_t));\n    for (ix=[0:gx-1], iy=[0:gy-1]) translate([-(gx*42)/2+(ix+0.5)*42, -(gy*42)/2+(iy+0.5)*42, 0]) hull() { translate([0,0,-0.1]) linear_extrude(0.9) rrect(31.6,31.6,0.5); translate([0,0,4.74]) linear_extrude(0.01) rrect(23.7,23.7,0.5); }\n  }\n  if (bin_type == "cards") {\n    aw = bin_w-6; ad = bin_d-6;\n    for (c=[0:slot_cols-1], r=[0:slot_rows-1]) translate([-aw/2+(c+0.5)*(aw/slot_cols), -ad/2+(r+0.5)*(ad/slot_rows), bin_h-slot_depth]) linear_extrude(slot_depth+5) square([min(slot_w,aw/slot_cols-1.8), min(slot_thick,ad/slot_rows-1.8)], center=true);\n  }\n  if (bin_type == "lid" && lid_style == "recess") translate([0,0,bin_h-3]) linear_extrude(4) square([min(bin_w*0.5,34), min(bin_d*0.32,12)], center=true);\n}\n`;
+      const useCustomDivs = (p.binType === 'eco' || p.binType === 'classic') && Array.isArray(p.customDividers) && p.customDividers.length > 0;
+      let customDivScad = '';
+      if (useCustomDivs) {
+        const m = getBinInnerMetrics(p);
+        const xFlatMin = -m.halfInX + m.rIn, xFlatMax = m.halfInX - m.rIn;
+        const yFlatMin = -m.halfInY + m.rIn, yFlatMax = m.halfInY - m.rIn;
+        const lines = [];
+        for (const d of p.customDividers) {
+          if (!d || (d.axis !== 'x' && d.axis !== 'y')) continue;
+          const thick = Math.max(0.8, Math.min(2.4, Number(d.thickness ?? 1.2)));
+          const halfT = thick / 2;
+          const pct = Math.max(5, Math.min(95, Number(d.posPct ?? 50))) / 100;
+          const hPct = Math.max(15, Math.min(100, Number(d.heightPct ?? 100))) / 100;
+          const hMm = hPct >= 0.995 ? m.maxDivH : Math.min(m.maxDivH, Math.max(2.0, +(m.maxDivH * hPct).toFixed(2)));
+          if (d.axis === 'x') {
+            const minC = xFlatMin + halfT + 0.35, maxC = xFlatMax - halfT - 0.35;
+            if (maxC <= minC + 0.1) continue;
+            const cx = +(minC + (maxC - minC) * pct).toFixed(2);
+            lines.push(`  translate([${cx}, 0, ${(m.zFloor + hMm / 2).toFixed(2)}]) cube([${thick.toFixed(2)}, ${(m.innerD + 0.4).toFixed(2)}, ${hMm.toFixed(2)}], center=true);`);
+          } else {
+            const minC = yFlatMin + halfT + 0.35, maxC = yFlatMax - halfT - 0.35;
+            if (maxC <= minC + 0.1) continue;
+            const cy = +(minC + (maxC - minC) * pct).toFixed(2);
+            lines.push(`  translate([0, ${cy}, ${(m.zFloor + hMm / 2).toFixed(2)}]) cube([${(m.innerW + 0.4).toFixed(2)}, ${thick.toFixed(2)}, ${hMm.toFixed(2)}], center=true);`);
+          }
+        }
+        if (lines.length) {
+          customDivScad = `\n// Custom divider walls (Elements)\n${lines.join('\n')}\n`;
+        }
+      }
+      const classicCutScad = useCustomDivs
+        ? `  if (bin_type == "classic") translate([0,0,7.0]) linear_extrude(bin_h) rrect(bin_w-2*wall_t, bin_d-2*wall_t, max(0.5,3.75-wall_t));`
+        : `  if (bin_type == "classic") {\n    cw = (bin_w - 2*(wall_t+1.0) - (div_x-1)*1.2)/div_x;\n    cd = (bin_d - 2*(wall_t+1.0) - (div_y-1)*1.2)/div_y;\n    for (c=[0:div_x-1], r=[0:div_y-1])\n      translate([-(bin_w-2*(wall_t+1.0))/2 + c*(cw+1.2) + cw/2, -(bin_d-2*(wall_t+1.0))/2 + r*(cd+1.2) + cd/2, 7.0])\n        linear_extrude(bin_h) square([cw, cd], center=true);\n  }`;
+      return `// Gridfinity Bin (${p.gx}x${p.gy}x${p.binType === 'lid' ? '1U (Lokk)' : `${p.heightU}U`}, type: ${p.binType}${useCustomDivs ? `, ${p.customDividers.length} custom dividers` : ''})\n$fn = 32;\ngx = ${p.gx}; gy = ${p.gy}; height_u = ${p.binType === 'lid' ? 1 : p.heightU};\nbin_w = gx*42 - 0.5; bin_d = gy*42 - 0.5; bin_h = ${effH};\nwall_t = ${p.wallThickness}; stacking_lip = ${p.stackingLip ? 'true' : 'false'};\nmagnets = "${p.binType === 'eco' ? 'none' : p.magnets}"; bin_type = "${p.binType}";\ndiv_x = ${p.divX}; div_y = ${p.divY}; eco_floor_t = ${p.ecoFloorT || 1.0};\nrack_style = "${p.rackStyle || 'fins'}"; rack_slots = ${p.rackSlots || 4}; lid_style = "${p.lidStyle || 'handle'}";\n\nmodule rrect(w,d,r) { offset(r=r) square([w-2*r, d-2*r], center=true); }\nmodule foot() {\n  hull() { linear_extrude(0.01) rrect(35.6,35.6,0.8); translate([0,0,0.8]) linear_extrude(0.01) rrect(37.2,37.2,1.6); }\n  translate([0,0,0.8]) linear_extrude(1.8) rrect(37.2,37.2,1.6);\n  hull() { translate([0,0,2.6]) linear_extrude(0.01) rrect(37.2,37.2,1.6); translate([0,0,4.75]) linear_extrude(0.01) rrect(41.5,41.5,3.75); }\n}\nunion() {\ndifference() {\n  union() {\n    for (ix=[0:gx-1], iy=[0:gy-1]) translate([-(gx*42)/2+(ix+0.5)*42, -(gy*42)/2+(iy+0.5)*42, 0]) foot();\n    translate([0,0,4.75]) linear_extrude((bin_type=="rack"?7.0:bin_h) - 4.75 + (stacking_lip && bin_type!="rack" && bin_type!="hopper"?4.15:0)) rrect(bin_w, bin_d, 3.75);\n    if (bin_type == "rack" && rack_style == "fins") { cw = bin_w-3; ft = 2.2; g = (cw-(rack_slots+1)*ft)/rack_slots; for (i=[0:rack_slots]) translate([-cw/2+i*(ft+g)+ft/2, 0, 7+(bin_h-7)/2]) cube([ft, bin_d-3, bin_h-7], center=true); }\n    if (bin_type == "lid" && lid_style == "handle") translate([0,0,bin_h+2.75]) cube([min(bin_w*0.5,46), 8, 5.5], center=true);\n  }\n  if (magnets != "none") for (ix=[0:gx-1], iy=[0:gy-1])\n    if (magnets=="all" || ((ix==0||ix==gx-1)&&(iy==0||iy==gy-1)))\n      for (sx=[-13,13], sy=[-13,13]) translate([-(gx*42)/2+(ix+0.5)*42+sx, -(gy*42)/2+(iy+0.5)*42+sy, -0.05]) cylinder(d=6.5, h=2.45);\n${classicCutScad}\n  if (bin_type == "eco") {\n    translate([0,0,4.75+eco_floor_t]) linear_extrude(bin_h) rrect(bin_w-2*wall_t, bin_d-2*wall_t, max(0.5,3.75-wall_t));\n    for (ix=[0:gx-1], iy=[0:gy-1]) translate([-(gx*42)/2+(ix+0.5)*42, -(gy*42)/2+(iy+0.5)*42, 0]) hull() { translate([0,0,-0.1]) linear_extrude(0.9) rrect(31.6,31.6,0.5); translate([0,0,4.74]) linear_extrude(0.01) rrect(23.7,23.7,0.5); }\n  }\n  if (bin_type == "lid" && lid_style == "recess") translate([0,0,bin_h-3]) linear_extrude(4) square([min(bin_w*0.5,34), min(bin_d*0.32,12)], center=true);\n}${customDivScad}\n}\n`;
     }
 
     // ---- Apothecary Drawer System ("Apotekerbenk") ----
@@ -2795,7 +2938,7 @@
       const trayWall = Math.max(1.6, Math.min(3.0, Number(params.trayWall ?? 2.0)));
       const trayFloor = 1.4;
       const wallStyle = params.wallStyle || 'low';
-      const handleStyle = params.handleStyle === 'notch' ? 'notch' : 'apothecary';
+      const handleStyle = params.handleStyle === 'apothecary' ? 'apothecary' : 'notch';
       const mountStyle = params.mountStyle === 'glue' ? 'glue' : 'screws';
       const requestedHandleSize = params.handleSize || 'standard';
       const topGrid = params.topGrid !== false;
@@ -4255,7 +4398,7 @@ module place_dt(mode) {
     const initialTheme = COLOR_THEMES.find(t => t.id === 'salvie') || COLOR_THEMES[0];
 
     const state = {
-      activeTab: 'baseplate',
+      activeTab: 'drawer',
       lang: 'nb',
       uiTheme: 'light',
       userCustomizedColors: false,
@@ -4269,6 +4412,7 @@ module place_dt(mode) {
       currentBaseplateParams: null,
       currentDrawerPlan: null,
       currentBinParams: null,
+      binElements: [],
       currentDrawerParams: null,
       // Planner library & placements (supports both regular bins & apothecary drawer modules!)
       binLibrary: [
@@ -4321,9 +4465,9 @@ module place_dt(mode) {
     // Complete Norwegian -> English static UI translation maps (snapshots original NO text automatically)
     const DOM_TEXT_EN = {
       // Header & Tabs
-      '1. Baseplate': '1. Baseplate',
+      '1. Skuffer': '1. Drawers',
       '2. Bokser': '2. Bins',
-      '3. Skuffer': '3. Drawers',
+      '3. Baseplate': '3. Baseplate',
       '4. Planlegger': '4. Planner',
       'Guide': 'Guide',
       'Import/Eksport': 'Import/Export',
@@ -4383,13 +4527,12 @@ module place_dt(mode) {
 
       // Panel 2: Bins
       'Oppbevaringsboks': 'Storage Bin',
-      '8 Gridfinity-bokstyper (41,5 mm, 0,25 mm klaring)': '8 Gridfinity bin types (41.5 mm, 0.25 mm clearance)',
+      '7 Gridfinity-bokstyper (41,5 mm, 0,25 mm klaring)': '7 Gridfinity bin types (41.5 mm, 0.25 mm clearance)',
       'Bokstype': 'Bin Type',
       'Standardboks': 'Standard Bin',
       'Eco / Lettvekt': 'Eco / Ultra-Light',
       'Smådel-trau': 'Parts Hopper',
       'Verktøy / Bits': 'Tools / Bits',
-      'Kort & USB': 'Cards & USB',
       'Verktøystativ': 'Tool Rack',
       'Lokk / Deksel': 'Lid / Cover',
       'Solid blokk': 'Solid Blank',
@@ -4407,6 +4550,10 @@ module place_dt(mode) {
       '1,6 mm (Ekstra stiv)': '1.6 mm (Extra rigid)',
       'Helt flat og glatt bunn inni boksen, med 45° utsparing under føttene — sparer ~45–55 % filament og printes uten støtte.':
         'Completely flat, smooth inner floor with 45° hollowed undersides on each foot — saves ~45–55% filament and prints support-free.',
+      'Skillevegger (Elements)': 'Divider Walls (Elements)',
+      'Egendefinerte skillevegger': 'Custom Divider Walls',
+      '+ X-vegg': '+ X-wall',
+      '+ Y-vegg': '+ Y-wall',
       'Åpning i frontvegg': 'Front wall cutout',
       'Forhåndsvalg': 'Preset',
       '1/4" Hex-bits (Ø6,8 mm · 4×2)': '1/4" Hex bits (Ø6.8 mm · 4×2)',
@@ -4421,19 +4568,6 @@ module place_dt(mode) {
       'Form:': 'Shape:',
       'Hex': 'Hex',
       'Rund': 'Round',
-      'Kort / USB-oppsett': 'Card / USB layout',
-      'Kombi (SD + microSD + USB-A)': 'Combo (SD + microSD + USB-A)',
-      'SD-kort (25×2,8 mm)': 'SD cards (25×2.8 mm)',
-      'MicroSD-kort (12×1,6 mm)': 'MicroSD cards (12×1.6 mm)',
-      'USB-A minnepenn (13,2×5,6 mm)': 'USB-A drives (13.2×5.6 mm)',
-      'USB-C plugg (9,4×3,8 mm)': 'USB-C plugs (9.4×3.8 mm)',
-      'CR2032 knappecelle (21×3,8 mm)': 'CR2032 coin cells (21×3.8 mm)',
-      'Egendefinerte spor': 'Custom slots',
-      'Spor X': 'Slots X',
-      'Rader Y': 'Rows Y',
-      'Bredde': 'Width',
-      'Tykkelse': 'Thickness',
-      'Dybde': 'Depth',
       'Tang / Kabel': 'Pliers / Cables',
       'Skrutrekker': 'Screwdrivers',
       'Antall spor / rom': 'Slots / bays',
@@ -4579,6 +4713,7 @@ module place_dt(mode) {
       '↓ Last ned .OBJ': '↓ Download .OBJ',
       'Lagre fil…': 'Save file…',
       'Forhåndsvisning av generert fil': 'Generated file preview',
+      'Detaljer': 'Details',
     };
 
     const DOM_HTML_EN = {
@@ -4592,8 +4727,10 @@ module place_dt(mode) {
         '<strong>Tools / Bits:</strong> Round or hex holes for driver bits, batteries, and nozzles.',
       '<strong>Eco / Lettvekt:</strong> Helt flat innvendig bunn (uten grid) med utsparte føtter på undersiden — sparer ca. 45–55 % PLA.':
         '<strong>Eco / Ultra-Light:</strong> Completely flat interior floor (no grid) with hollowed foot undersides — saves ~45–55% PLA.',
-      '<strong>Kort &amp; USB:</strong> Rektangulære spor for SD, microSD, USB-A/C, CR2032 eller kombi.':
-        '<strong>Cards &amp; USB:</strong> Rectangular slots for SD, microSD, USB-A/C, CR2032, or combo.',
+      'Legg inn tynne skillevegger i <strong>X</strong> (deler venstre/høyre) eller <strong>Y</strong> (deler front/bak) og dra skyveknappene for eksakt plassering og høyde.':
+        'Add thin divider walls along <strong>X</strong> (splits left/right) or <strong>Y</strong> (splits front/back) and drag the sliders for exact placement and height.',
+      'Vegger kan krysse hverandre med ulike høyder og tykkelser. På <strong>Standardboks</strong> overstyrer egne vegger standard «Rom X/Y» så lenge minst én vegg er aktiv.':
+        'Walls can cross each other at different heights and thicknesses. On <strong>Standard Bin</strong>, custom walls override the uniform "Dividers X/Y" grid while at least one wall is active.',
       '<strong>Verktøystativ:</strong> Stående tang-/kabelstativ (finner) eller liggende skrutrekker-vugge.':
         '<strong>Tool Rack:</strong> Vertical pliers/cable fins or horizontal V-notch screwdriver cradle.',
       '<strong>Lokk / Deksel:</strong> Støvdeksel som klikker ned i stablekanten (løftelist, innfelt eller stabelbart).':
@@ -4648,6 +4785,7 @@ module place_dt(mode) {
       'Mørk modus': 'Dark mode',
       'Om baseplate': 'About baseplates',
       'Om oppbevaringsbokser': 'About storage bins',
+      'Om skillevegger': 'About divider walls',
       'Om apotekerskuff': 'About apothecary drawers',
       'Om svalehale-lås': 'About dovetail lock',
       'Om kabinettstørrelse': 'About cabinet sizing',
@@ -4657,6 +4795,7 @@ module place_dt(mode) {
       'Hvordan bruke skuffeplanlegger': 'How to use the drawer planner',
       'Kamera- og musekontroller': 'Camera and mouse controls',
       'Lukk fargevelger': 'Close color picker',
+      'Lukk detaljer': 'Close details',
       'Zoom inn': 'Zoom in',
       'Zoom ut': 'Zoom out',
       'Lukk': 'Close',
@@ -4675,7 +4814,7 @@ module place_dt(mode) {
 
     function applyDomTranslations(lang) {
       const toEn = lang === 'en';
-      const skipIds = new Set(['bp-tiles-box', 'bin-dim-summary', 'drw-spec-summary', 'planner-palette', 'planner-2d-grid', 'planner-bom', 'color-themes-row', 'color-components-list', 'viewport-title', 'stat-dims', 'stat-filament', 'stat-time', 'stat-mesh', 'manifold-badge', 'slice-z-label', 'export-preview', 'export-modal-meta', 'export-format-badge', 'export-copy-status', 'toast-text', 'cfg-status', 'drw-handle-color-name', 'drw-topgrid-label', 'drw-pull-val', 'drw-clear-val', 'bin-hopper-val', 'bin-rack-slots-val', 'planner-grid-label', 'planner-coverage', 'planner-totals']);
+      const skipIds = new Set(['bp-tiles-box', 'bp-dim-summary', 'bin-dim-summary', 'bin-elements-list', 'drw-spec-summary', 'details-pop-title', 'planner-palette', 'planner-2d-grid', 'planner-bom', 'color-themes-row', 'color-components-list', 'viewport-title', 'stat-dims', 'stat-filament', 'stat-time', 'stat-mesh', 'slice-z-label', 'export-preview', 'export-modal-meta', 'export-format-badge', 'export-copy-status', 'toast-text', 'cfg-status', 'drw-handle-color-name', 'drw-topgrid-label', 'drw-pull-val', 'drw-clear-val', 'bin-hopper-val', 'bin-rack-slots-val', 'planner-grid-label', 'planner-coverage', 'planner-totals']);
 
       const walk = root => {
         if (!root) return;
@@ -5002,10 +5141,6 @@ module place_dt(mode) {
       $('stat-filament').textContent = `~${stats.filamentG} g PLA`;
       $('stat-time').textContent = `~${fmtTime(stats.mins)}`;
       $('stat-mesh').textContent = `${fmtNum(analysis.triangleCount)} tri`;
-      const badge = $('manifold-badge');
-      badge.innerHTML = analysis.watertight
-        ? `<span class="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true"></span><span>Manifold OK</span>`
-        : `<span class="w-2 h-2 rounded-full bg-[var(--error)]" aria-hidden="true"></span><span>${tr('Åpne kanter', 'Open edges')}: ${analysis.openEdges}</span>`;
     }
 
     // ---- Baseplate Computation ----
@@ -5087,6 +5222,17 @@ module place_dt(mode) {
       }
       tilesBox.innerHTML = html;
 
+      const bpTotalW = (params.cols * 42 + params.padLeft + params.padRight).toFixed(1);
+      const bpTotalD = (params.rows * 42 + params.padFront + params.padBack).toFixed(1);
+      const bpH = params.style === 'magnet' ? '7.85' : params.style === 'solid' ? '6.05' : '4.65';
+      $('bp-dim-summary').innerHTML = `
+        <div class="flex justify-between gap-2"><span>${tr('Rutenett:', 'Grid:')}</span><strong>${params.cols} × ${params.rows} (${params.cols * 42}×${params.rows * 42} mm)</strong></div>
+        <div class="flex justify-between gap-2"><span>${tr('Ytre mål:', 'Outer size:')}</span><strong>${bpTotalW}×${bpTotalD}×${bpH} mm</strong></div>
+        <div class="flex justify-between gap-2 ui-sub"><span>${tr('Maks boks (m/lip):', 'Max bin (w/ lip):')}</span><span>${plan.maxBinUWithLip}U</span></div>
+        ${mode === 'drawer' ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Restmargin:', 'Leftover margin:')}</span><span>${plan.leftoverX} mm (X) · ${plan.leftoverY} mm (Y)</span></div>` : ''}
+        <div class="flex justify-between gap-2 ui-sub"><span>${tr('Skriveplate:', 'Build plate:')}</span><span>${plan.tiles.length === 1 ? tr('Passer i 1 del', 'Fits in 1 piece') : tr(`Deles i ${plan.tiles.length} fliser`, `Splits into ${plan.tiles.length} tiles`)}</span></div>
+      `;
+
       // Bind tile download buttons
       tilesBox.querySelectorAll('.tile-dl-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -5116,6 +5262,157 @@ module place_dt(mode) {
     }
 
     // ---- Bin Computation ----
+    function computeBinElementReadout(d, m) {
+      const thick = Math.max(0.8, Math.min(2.4, Number(d.thickness ?? 1.2)));
+      const halfT = thick / 2;
+      const pct = Math.max(5, Math.min(95, Number(d.posPct ?? 50)));
+      const hPct = Math.max(15, Math.min(100, Number(d.heightPct ?? 100)));
+      const halfIn = d.axis === 'x' ? m.halfInX : m.halfInY;
+      const minC = -halfIn + m.rIn + halfT + 0.35;
+      const maxC = halfIn - m.rIn - halfT - 0.35;
+      const posMm = maxC > minC + 0.1
+        ? (minC + (maxC - minC) * (pct / 100) + halfIn)
+        : halfIn;
+      const hMm = hPct >= 99.5 ? m.maxDivH : Math.min(m.maxDivH, Math.max(2.0, m.maxDivH * (hPct / 100)));
+      const fmtMm = v => state.lang === 'en' ? v.toFixed(1) : v.toFixed(1).replace('.', ',');
+      return {
+        posText: `${fmtMm(posMm)} mm (${pct}%)`,
+        heightText: `${fmtMm(hMm)} mm (${hPct}%)`,
+      };
+    }
+
+    function updateBinElementReadouts(p) {
+      const listEl = $('bin-elements-list');
+      if (!listEl) return;
+      const m = getBinInnerMetrics(p);
+      state.binElements.forEach(d => {
+        const ro = computeBinElementReadout(d, m);
+        const posEl = listEl.querySelector(`[data-el-pos-out="${d.id}"]`);
+        const hEl = listEl.querySelector(`[data-el-h-out="${d.id}"]`);
+        if (posEl) posEl.textContent = ro.posText;
+        if (hEl) hEl.textContent = ro.heightText;
+      });
+    }
+
+    function renderBinElementsUI(p) {
+      const listEl = $('bin-elements-list');
+      if (!listEl) return;
+      listEl.dataset.count = String(state.binElements.length);
+      listEl.dataset.lang = state.lang;
+      if (state.binElements.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] ui-sub">${tr('Ingen skillevegger lagt til ennå — trykk «+ X-vegg» eller «+ Y-vegg» over.', 'No custom divider walls yet — click "+ X-wall" or "+ Y-wall" above.')}</p>`;
+        return;
+      }
+      const m = getBinInnerMetrics(p);
+      let xIdx = 0, yIdx = 0;
+      listEl.innerHTML = state.binElements.map(d => {
+        const isX = d.axis === 'x';
+        const num = isX ? ++xIdx : ++yIdx;
+        const title = isX ? tr(`X-vegg #${num}`, `X-wall #${num}`) : tr(`Y-vegg #${num}`, `Y-wall #${num}`);
+        const posLbl = isX ? tr('Posisjon X (fra venstre)', 'Position X (from left)') : tr('Posisjon Y (fra front)', 'Position Y (from front)');
+        const ro = computeBinElementReadout(d, m);
+        const tVal = Number(d.thickness ?? 1.2).toFixed(1);
+        return `
+          <div class="p-2 rounded-md bg-[var(--card)] border ui-border space-y-1.5" data-el-card="${d.id}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-semibold">${title}</span>
+                <button type="button" data-el-flip="${d.id}" title="${tr('Bytt retning (X / Y)', 'Flip axis (X / Y)')}"
+                  class="px-1.5 py-0.5 rounded border ui-border text-[10px] font-mono font-semibold ui-sub hover:border-[var(--primary)] hover:text-[var(--foreground)] cursor-pointer">X⇄Y</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select data-el-thick="${d.id}" aria-label="${tr('Veggtykkelse', 'Wall thickness')}"
+                  class="rounded border ui-border bg-[var(--content)] px-1.5 py-0.5 text-[11px] font-medium">
+                  <option value="0.8"${tVal === '0.8' ? ' selected' : ''}>${state.lang === 'en' ? '0.8 mm' : '0,8 mm'}</option>
+                  <option value="1.2"${tVal === '1.2' ? ' selected' : ''}>${state.lang === 'en' ? '1.2 mm' : '1,2 mm'}</option>
+                  <option value="1.6"${tVal === '1.6' ? ' selected' : ''}>${state.lang === 'en' ? '1.6 mm' : '1,6 mm'}</option>
+                </select>
+                <button type="button" data-el-del="${d.id}" aria-label="${tr('Fjern skillevegg', 'Remove divider')}"
+                  class="w-5 h-5 rounded border ui-border text-[11px] font-bold ui-sub hover:border-[var(--error)] hover:text-[var(--error)] cursor-pointer">✕</button>
+              </div>
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="ui-sub">${posLbl}</span>
+                <span data-el-pos-out="${d.id}" class="font-mono font-semibold tabular-nums">${ro.posText}</span>
+              </div>
+              <input type="range" min="5" max="95" step="1" value="${d.posPct}" data-el-pos="${d.id}" class="w-full" aria-label="${posLbl}">
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="ui-sub">${tr('Vegghøyde', 'Wall height')}</span>
+                <span data-el-h-out="${d.id}" class="font-mono font-semibold tabular-nums">${ro.heightText}</span>
+              </div>
+              <input type="range" min="15" max="100" step="5" value="${d.heightPct}" data-el-h="${d.id}" class="w-full" aria-label="${tr('Vegghøyde', 'Wall height')}">
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-el-pos]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const item = state.binElements.find(x => x.id === inp.dataset.elPos);
+          if (!item) return;
+          item.posPct = Math.max(5, Math.min(95, parseInt(inp.value, 10) || 50));
+          refreshBin(false, false);
+          scheduleAutoSave();
+        });
+      });
+      listEl.querySelectorAll('[data-el-h]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const item = state.binElements.find(x => x.id === inp.dataset.elH);
+          if (!item) return;
+          item.heightPct = Math.max(15, Math.min(100, parseInt(inp.value, 10) || 100));
+          refreshBin(false, false);
+          scheduleAutoSave();
+        });
+      });
+      listEl.querySelectorAll('[data-el-thick]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const item = state.binElements.find(x => x.id === sel.dataset.elThick);
+          if (!item) return;
+          item.thickness = Math.max(0.8, Math.min(2.4, parseFloat(sel.value) || 1.2));
+          refreshBin(false, false);
+          scheduleAutoSave();
+        });
+      });
+      listEl.querySelectorAll('[data-el-flip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.binElements.find(x => x.id === btn.dataset.elFlip);
+          if (!item) return;
+          item.axis = item.axis === 'x' ? 'y' : 'x';
+          refreshBin(false, true);
+          scheduleAutoSave();
+        });
+      });
+      listEl.querySelectorAll('[data-el-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.binElements = state.binElements.filter(x => x.id !== btn.dataset.elDel);
+          refreshBin(false, true);
+          scheduleAutoSave();
+        });
+      });
+    }
+
+    function addBinElement(axis) {
+      if (state.binElements.length >= 12) {
+        showToast(tr('Maks 12 skillevegger per boks.', 'Maximum 12 divider walls per bin.'), false);
+        return;
+      }
+      const same = state.binElements.filter(d => d.axis === axis);
+      const candidates = [50, 33, 67, 25, 75, 20, 80, 40, 60, 15, 85];
+      const posPct = candidates.find(c => same.every(d => Math.abs(d.posPct - c) >= 10)) ?? 50;
+      state.binElements.push({
+        id: `el-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        axis: axis === 'y' ? 'y' : 'x',
+        posPct,
+        heightPct: 100,
+        thickness: 1.2,
+      });
+      refreshBin(false, true);
+      scheduleAutoSave();
+    }
+
     function readBinConfig() {
       const binType = document.querySelector('input[name="bin-type"]:checked').value;
       const gx = Math.max(1, Math.min(6, parseInt($('bin-gx').value, 10) || 2));
@@ -5127,6 +5424,9 @@ module place_dt(mode) {
       const magnetFit = $('bin-mag-fit').value;
       const screwHoles = binType === 'eco' ? false : $('bin-screws').checked;
       const rackStyleEl = document.querySelector('input[name="bin-rack-style"]:checked');
+      const customDividers = (binType === 'eco' || binType === 'classic')
+        ? state.binElements.map(d => ({ axis: d.axis, posPct: d.posPct, heightPct: d.heightPct, thickness: d.thickness }))
+        : [];
 
       return {
         binType, gx, gy, heightU, wallThickness, dividerThickness: 1.2, stackingLip,
@@ -5142,36 +5442,40 @@ module place_dt(mode) {
         holeDepth: Math.max(4, Math.min(75, parseFloat($('bin-hdepth').value) || 15)),
         holeShape: document.querySelector('input[name="bin-hshape"]:checked').value,
         ecoFloorT: Math.max(0.8, Math.min(1.8, parseFloat($('bin-eco-floor').value) || 1.0)),
-        cardPreset: $('bin-card-preset').value,
-        slotCols: Math.max(1, Math.min(10, parseInt($('bin-scols').value, 10) || 2)),
-        slotRows: Math.max(1, Math.min(12, parseInt($('bin-srows').value, 10) || 4)),
-        slotW: Math.max(3, Math.min(80, parseFloat($('bin-sw').value) || 25)),
-        slotThick: Math.max(1.2, Math.min(24, parseFloat($('bin-sthick').value) || 2.8)),
-        slotDepth: Math.max(3, Math.min(60, parseFloat($('bin-sdepth').value) || 15)),
+        customDividers,
         rackStyle: rackStyleEl ? rackStyleEl.value : 'fins',
         rackSlots: Math.max(2, Math.min(10, parseInt($('bin-rack-slots').value, 10) || 4)),
         lidStyle: $('bin-lid-style').value,
       };
     }
 
-    function refreshBin(autoFrame = false) {
+    function refreshBin(autoFrame = false, rebuildElementsUI = false) {
       const p = readBinConfig();
       state.currentBinParams = p;
 
+      const supportsElements = p.binType === 'eco' || p.binType === 'classic';
+      const classicCustomActive = p.binType === 'classic' && p.customDividers.length > 0;
+
       $('bin-classic-opts').classList.toggle('hidden', p.binType !== 'classic');
+      $('bin-classic-opts').classList.toggle('opacity-50', classicCustomActive);
       $('bin-eco-opts').classList.toggle('hidden', p.binType !== 'eco');
+      $('bin-elements-opts').classList.toggle('hidden', !supportsElements);
       $('bin-hopper-opts').classList.toggle('hidden', p.binType !== 'hopper');
       $('bin-org-opts').classList.toggle('hidden', p.binType !== 'organizer');
-      $('bin-cards-opts').classList.toggle('hidden', p.binType !== 'cards');
       $('bin-rack-opts').classList.toggle('hidden', p.binType !== 'rack');
       $('bin-lid-opts').classList.toggle('hidden', p.binType !== 'lid');
 
-      const isGridCards = p.cardPreset !== 'combo';
-      $('bin-cards-grid-fields').classList.toggle('hidden', !isGridCards);
-      $('bin-cards-grid-fields').classList.toggle('grid', isGridCards);
-      const isCustomCards = p.cardPreset === 'custom';
-      $('bin-cards-custom-dims').classList.toggle('hidden', !isCustomCards);
-      $('bin-cards-custom-dims').classList.toggle('grid', isCustomCards);
+      $('bin-divx').disabled = classicCustomActive;
+      $('bin-divy').disabled = classicCustomActive;
+      $('bin-scoop').disabled = classicCustomActive;
+      $('bin-label').disabled = classicCustomActive;
+
+      const listEl = $('bin-elements-list');
+      if (supportsElements && listEl) {
+        const needsRebuild = rebuildElementsUI || listEl.dataset.count !== String(state.binElements.length) || listEl.dataset.lang !== state.lang;
+        if (needsRebuild) renderBinElementsUI(p);
+        else updateBinElementReadouts(p);
+      }
 
       $('bin-lip').disabled = (p.binType === 'hopper' || p.binType === 'rack');
       $('bin-hu').disabled = p.binType === 'lid';
@@ -5187,12 +5491,31 @@ module place_dt(mode) {
         ? Math.max(5.5, p.stackingLip ? SPEC.LIP_TOTAL_H : 0)
         : (p.stackingLip ? SPEC.LIP_TOTAL_H : 0);
       const totalH = (baseH + extraH).toFixed(1);
-      let rightNote = `${tr('Innv. dybde:', 'Inner depth:')} ~${Math.max(0, baseH - 7).toFixed(0)} mm`;
-      if (p.binType === 'eco') rightNote = `${tr('Innv. dybde:', 'Inner depth:')} ~${(baseH - 4.75 - p.ecoFloorT).toFixed(1)} mm (${tr('flat bunn', 'flat floor')})`;
-      else if (p.binType === 'lid') rightNote = p.stackingLip ? tr('1U stabelbart lokk', '1U stackable lid') : tr('1U støvdeksel', '1U dust cover');
-      else if (p.binType === 'rack') rightNote = p.rackStyle === 'cradle' ? `${p.rackSlots} ${tr('V-vugger', 'V-cradles')}` : `${p.rackSlots} ${tr('åpne rom', 'open bays')}`;
-      else if (p.binType === 'cards') rightNote = p.cardPreset === 'combo' ? 'SD + uSD + USB-A' : `${p.slotCols}×${p.slotRows} ${tr('spor', 'slots')}`;
-      $('bin-dim-summary').innerHTML = `<span>${tr('Ytre:', 'Outer:')} ${outW}×${outD}×${totalH} mm</span><span>${rightNote}</span>`;
+      const mIn = (p.binType === 'eco' || p.binType === 'classic') ? getBinInnerMetrics(p) : null;
+      const divBadge = p.customDividers.length > 0
+        ? ` · ${p.customDividers.length} ${p.customDividers.length === 1 ? tr('vegg', 'wall') : tr('vegger', 'walls')}`
+        : '';
+      let innerLine = `<div class="flex justify-between gap-2"><span>${tr('Innv. dybde:', 'Inner depth:')}</span><strong>~${Math.max(0, baseH - 7).toFixed(0)} mm</strong></div>`;
+      if (p.binType === 'eco' && mIn) {
+        innerLine = `<div class="flex justify-between gap-2"><span>${tr('Innv. rom (flat bunn):', 'Inner space (flat floor):')}</span><strong>${mIn.innerW.toFixed(1)}×${mIn.innerD.toFixed(1)}×${(baseH - 4.75 - p.ecoFloorT).toFixed(1)} mm</strong></div>`;
+      } else if (p.binType === 'classic' && mIn) {
+        innerLine = `<div class="flex justify-between gap-2"><span>${tr('Innv. rom:', 'Inner space:')}</span><strong>${mIn.innerW.toFixed(1)}×${mIn.innerD.toFixed(1)}×${Math.max(0, baseH - 7).toFixed(0)} mm</strong></div>`;
+      } else if (p.binType === 'lid') {
+        innerLine = `<div class="flex justify-between gap-2"><span>${tr('Utførelse:', 'Style:')}</span><strong>${p.stackingLip ? tr('1U stabelbart lokk', '1U stackable lid') : tr('1U støvdeksel', '1U dust cover')}</strong></div>`;
+      } else if (p.binType === 'rack') {
+        innerLine = `<div class="flex justify-between gap-2"><span>${tr('Spor / rom:', 'Slots / bays:')}</span><strong>${p.rackStyle === 'cradle' ? `${p.rackSlots} ${tr('V-vugger', 'V-cradles')}` : `${p.rackSlots} ${tr('åpne rom', 'open bays')}`}</strong></div>`;
+      }
+      const divLine = p.customDividers.length > 0
+        ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Skillevegger:', 'Divider walls:')}</span><span>${p.customDividers.length} ${tr('egendefinerte (Elements)', 'custom (Elements)')}</span></div>`
+        : (p.binType === 'classic' && (p.divX > 1 || p.divY > 1))
+          ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Romdeling:', 'Compartments:')}</span><span>${p.divX}×${p.divY}</span></div>`
+          : '';
+      $('bin-dim-summary').innerHTML = `
+        <div class="flex justify-between gap-2"><span>${tr('Ytre mål:', 'Outer size:')}</span><strong>${outW}×${outD}×${totalH} mm (${p.gx}×${p.gy})</strong></div>
+        ${innerLine}
+        <div class="flex justify-between gap-2 ui-sub"><span>${tr('Vegg & stablekant:', 'Wall & lip:')}</span><span>${p.wallThickness.toFixed(1)} mm · ${p.stackingLip ? tr('Med stablekant', 'With lip') : tr('Uten stablekant', 'No lip')}</span></div>
+        ${divLine}
+      `;
 
       if (state.activeTab === 'bin') {
         const mesh = generateBin(p);
@@ -5205,13 +5528,12 @@ module place_dt(mode) {
           eco: tr('Eco / Lettvekt', 'Eco / Ultra-Light'),
           hopper: tr('Smådel-trau', 'Parts Hopper'),
           organizer: tr('Verktøyholder', 'Tool Holder'),
-          cards: tr('Kort & USB', 'Cards & USB'),
           rack: p.rackStyle === 'cradle' ? tr('Skrutrekker-vugge', 'Screwdriver Cradle') : tr('Verktøystativ', 'Tool Rack'),
           lid: tr('Lokk / Deksel', 'Lid / Cover'),
           solid: tr('Solid blokk', 'Solid Blank'),
         };
         const uTag = p.binType === 'lid' ? '1U' : `${p.heightU}U`;
-        updateTelemetry(analysis, `${labels[p.binType]} ${p.gx}×${p.gy}×${uTag}`);
+        updateTelemetry(analysis, `${labels[p.binType]} ${p.gx}×${p.gy}×${uTag}${divBadge}`);
       }
     }
 
@@ -5453,10 +5775,6 @@ module place_dt(mode) {
         : `~${totG} g (${tr('Hus + Skuff', 'Cabinet + Drawer')})`;
       $('stat-time').textContent = `~${fmtTime(totM)}`;
       $('stat-mesh').textContent = `${fmtNum(totTris)} tri`;
-      const ok = housingAnalysis.watertight && trayAnalysis.watertight && (!handleAnalysis || handleAnalysis.watertight);
-      $('manifold-badge').innerHTML = ok
-        ? `<span class="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true"></span><span>Manifold OK</span>`
-        : `<span class="w-2 h-2 rounded-full bg-[var(--error)]" aria-hidden="true"></span><span>${tr('Feil i mesh', 'Mesh error')}</span>`;
     }
 
     // ---- Drawer Planner (Assembly of Baseplate + Bins!) ----
@@ -5730,12 +6048,29 @@ module place_dt(mode) {
     // 4. ACCESSIBLE TABS & UI EVENT WIRING
     // ========================================================================
     const tabMap = [
-      { key: 'baseplate', tab: $('tab-baseplate'), panel: $('panel-baseplate') },
-      { key: 'bin', tab: $('tab-bin'), panel: $('panel-bin') },
       { key: 'drawer', tab: $('tab-drawer'), panel: $('panel-drawer') },
+      { key: 'bin', tab: $('tab-bin'), panel: $('panel-bin') },
+      { key: 'baseplate', tab: $('tab-baseplate'), panel: $('panel-baseplate') },
       { key: 'planner', tab: $('tab-planner'), panel: $('panel-planner') },
       { key: 'guide', tab: $('tab-guide'), panel: $('panel-guide') },
     ];
+
+    function syncDetailsPopover() {
+      const tab = state.activeTab;
+      const isDrawer = tab === 'drawer';
+      const isBin = tab === 'bin';
+      const isBp = tab === 'baseplate' || tab === 'guide';
+      const showBtn = isDrawer || isBin || isBp;
+      $('btn-open-details').classList.toggle('hidden', !showBtn);
+      $('drw-spec-summary').classList.toggle('hidden', !isDrawer);
+      $('bin-dim-summary').classList.toggle('hidden', !isBin);
+      $('bp-dim-summary').classList.toggle('hidden', !isBp);
+      $('details-pop-title').textContent = isDrawer
+        ? tr('Skuffemodul — detaljer', 'Drawer Module — Details')
+        : isBin
+          ? tr('Boks — detaljer', 'Bin — Details')
+          : tr('Baseplate — detaljer', 'Baseplate — Details');
+    }
 
     function selectTab(key, focusTab = false) {
       state.activeTab = key;
@@ -5762,6 +6097,7 @@ module place_dt(mode) {
       else if (key === 'bin') refreshBin(true);
       else if (key === 'drawer') refreshDrawer(true);
       else if (key === 'planner') refreshPlanner(true);
+      syncDetailsPopover();
       scheduleAutoSave();
     }
 
@@ -5829,21 +6165,9 @@ module place_dt(mode) {
       refreshBin(true);
     });
 
-    $('bin-card-preset').addEventListener('change', e => {
-      const pr = CARD_SLOT_PRESETS[e.target.value];
-      if (pr && pr.mode === 'grid') {
-        $('bin-scols').value = pr.slotCols;
-        $('bin-srows').value = pr.slotRows;
-        $('bin-sw').value = pr.slotW;
-        $('bin-sthick').value = pr.slotThick;
-        $('bin-sdepth').value = pr.slotDepth;
-      }
-      refreshBin(false);
-    });
-
     ['bin-gx', 'bin-gy', 'bin-hu', 'bin-divx', 'bin-divy', 'bin-scoop', 'bin-label', 'bin-hopper-cut',
       'bin-hcols', 'bin-hrows', 'bin-hdiam', 'bin-hdepth', 'bin-lip', 'bin-wall', 'bin-magnets', 'bin-screws', 'bin-mag-fit',
-      'bin-eco-floor', 'bin-scols', 'bin-srows', 'bin-sw', 'bin-sthick', 'bin-sdepth', 'bin-rack-slots', 'bin-lid-style'].forEach(id => {
+      'bin-eco-floor', 'bin-rack-slots', 'bin-lid-style'].forEach(id => {
       $(id).addEventListener('input', () => refreshBin(false));
       $(id).addEventListener('change', () => refreshBin(false));
     });
@@ -5855,6 +6179,9 @@ module place_dt(mode) {
         refreshBin(true);
       });
     });
+
+    $('btn-add-div-x').addEventListener('click', () => addBinElement('x'));
+    $('btn-add-div-y').addEventListener('click', () => addBinElement('y'));
 
     // Bin exports & Add to planner
     $('btn-bin-stl').addEventListener('click', () => {
@@ -5875,22 +6202,30 @@ module place_dt(mode) {
       downloadFile(`gridfinity_bin_${p.binType}_${p.gx}x${p.gy}x${uTag}.scad`, generateBinOpenSCAD(p), 'text/plain');
     });
     $('btn-add-to-planner').addEventListener('click', () => {
-      const p = { ...state.currentBinParams };
+      const p = {
+        ...state.currentBinParams,
+        customDividers: Array.isArray(state.currentBinParams.customDividers)
+          ? state.currentBinParams.customDividers.map(d => ({ ...d }))
+          : [],
+      };
       const labelsNb = {
         classic: 'Standard', eco: 'Eco', hopper: 'Trau', organizer: 'Verktøy',
-        cards: 'Kort/USB', rack: p.rackStyle === 'cradle' ? 'Vugge' : 'Stativ', lid: 'Lokk', solid: 'Blokk',
+        rack: p.rackStyle === 'cradle' ? 'Vugge' : 'Stativ', lid: 'Lokk', solid: 'Blokk',
       };
       const labelsEn = {
         classic: 'Standard', eco: 'Eco', hopper: 'Hopper', organizer: 'Tool',
-        cards: 'Cards/USB', rack: p.rackStyle === 'cradle' ? 'Cradle' : 'Rack', lid: 'Lid', solid: 'Blank',
+        rack: p.rackStyle === 'cradle' ? 'Cradle' : 'Rack', lid: 'Lid', solid: 'Blank',
       };
       const id = `lib-${Date.now()}`;
       const uTag = p.binType === 'lid' ? '1U' : `${p.heightU}U`;
+      const nDiv = p.customDividers.length;
+      const divNb = nDiv > 0 ? `, ${nDiv} ${nDiv === 1 ? 'vegg' : 'vegger'}` : '';
+      const divEn = nDiv > 0 ? `, ${nDiv} ${nDiv === 1 ? 'wall' : 'walls'}` : '';
       state.binLibrary.unshift({
         id,
         kind: 'bin',
-        name: `${labelsNb[p.binType] || p.binType} ${p.gx}×${p.gy} (${uTag})`,
-        nameEn: `${labelsEn[p.binType] || p.binType} ${p.gx}×${p.gy} (${uTag})`,
+        name: `${labelsNb[p.binType] || p.binType} ${p.gx}×${p.gy} (${uTag}${divNb})`,
+        nameEn: `${labelsEn[p.binType] || p.binType} ${p.gx}×${p.gy} (${uTag}${divEn})`,
         color: state.binColor,
         params: p,
       });
@@ -6109,9 +6444,10 @@ module place_dt(mode) {
       const sv = Number($('slice-z').value);
       if (sv >= 100) $('slice-z-label').textContent = tr('100% (Alt)', '100% (All)');
       refreshBaseplate(false);
-      refreshBin(false);
+      refreshBin(false, true);
       refreshDrawer(false);
       if (state.activeTab === 'planner') refreshPlanner(false);
+      syncDetailsPopover();
       if (!silent) {
         scheduleAutoSave();
         announce(next === 'en' ? 'Language switched to English' : 'Språk byttet til norsk');
@@ -6189,7 +6525,7 @@ module place_dt(mode) {
     const CONFIG_VALUE_IDS = [
       'bp-preset', 'bp-drawer-w', 'bp-drawer-d', 'bp-drawer-h', 'bp-pad-mode', 'bp-cols', 'bp-rows', 'bp-mag-fit', 'bp-printer', 'bp-bed-w', 'bp-bed-d',
       'bin-gx', 'bin-gy', 'bin-hu', 'bin-divx', 'bin-divy', 'bin-eco-floor', 'bin-hopper-cut', 'bin-org-preset', 'bin-hcols', 'bin-hrows', 'bin-hdiam', 'bin-hdepth',
-      'bin-card-preset', 'bin-scols', 'bin-srows', 'bin-sw', 'bin-sthick', 'bin-sdepth', 'bin-rack-slots', 'bin-lid-style', 'bin-wall', 'bin-magnets', 'bin-mag-fit',
+      'bin-rack-slots', 'bin-lid-style', 'bin-wall', 'bin-magnets', 'bin-mag-fit',
       'drw-pull', 'drw-igx', 'drw-igy', 'drw-binu', 'drw-handle', 'drw-wallstyle', 'drw-hsize', 'drw-mount', 'drw-clear', 'drw-magnets',
       'drw-dt-back',
     ];
@@ -6245,7 +6581,18 @@ module place_dt(mode) {
           handleColor: state.handleColor,
           userCustomizedColors: state.userCustomizedColors,
         },
-        controls: { radios, values, checkboxes },
+        controls: {
+          radios,
+          values,
+          checkboxes,
+          binElements: state.binElements.map(d => ({
+            id: d.id,
+            axis: d.axis,
+            posPct: d.posPct,
+            heightPct: d.heightPct,
+            thickness: d.thickness,
+          })),
+        },
         planner: {
           binLibrary: JSON.parse(JSON.stringify(state.binLibrary)),
           selectedLibId: state.selectedLibId,
@@ -6358,6 +6705,20 @@ module place_dt(mode) {
             $('drw-dt-right-on').checked = ctrl.values['drw-dt-right'] !== 'none';
           }
         }
+        if (Array.isArray(ctrl.binElements)) {
+          state.binElements = ctrl.binElements
+            .filter(d => d && typeof d === 'object' && (d.axis === 'x' || d.axis === 'y'))
+            .slice(0, 12)
+            .map((d, idx) => ({
+              id: typeof d.id === 'string' && d.id ? d.id : `el-restored-${idx}`,
+              axis: d.axis,
+              posPct: Math.max(5, Math.min(95, Math.round(Number(d.posPct ?? 50)))),
+              heightPct: Math.max(15, Math.min(100, Math.round(Number(d.heightPct ?? 100)))),
+              thickness: Math.max(0.8, Math.min(2.4, Number(d.thickness ?? 1.2) || 1.2)),
+            }));
+        } else {
+          state.binElements = [];
+        }
 
         // 5. Planner library & placements
         if (cfg.planner && typeof cfg.planner === 'object') {
@@ -6386,7 +6747,7 @@ module place_dt(mode) {
         buildColorPickerUI();
         syncColorUI();
         refreshBaseplate(false);
-        refreshBin(false);
+        refreshBin(false, true);
         refreshDrawer(false);
         const validTabs = new Set(['baseplate', 'bin', 'drawer', 'planner', 'guide']);
         const nextTab = cfg.ui && validTabs.has(cfg.ui.activeTab) ? cfg.ui.activeTab : state.activeTab;
@@ -6581,9 +6942,10 @@ module place_dt(mode) {
     if (!restoredFromStorage) {
       buildColorPickerUI();
       syncColorUI();
-      refreshBaseplate(true);
+      refreshBaseplate(false);
       refreshBin(false);
-      refreshDrawer(false);
+      refreshDrawer(true);
+      syncDetailsPopover();
     }
     autoSaveReady = true;
   })();

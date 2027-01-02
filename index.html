@@ -336,6 +336,49 @@
       background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(2px);
     }
+    #lbl-preview-box .label-sheet-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    #print-label-sheet {
+      display: none;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body > :not(#print-label-sheet) {
+        display: none !important;
+      }
+      #print-label-sheet {
+        display: block !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      #print-label-sheet .print-label-page {
+        width: 210mm;
+        height: 297mm;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+      #print-label-sheet .print-label-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      #print-label-sheet .label-sheet-svg {
+        width: 210mm !important;
+        height: 297mm !important;
+        display: block;
+      }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen flex flex-col">
@@ -364,6 +407,10 @@
         <button type="button" role="tab" id="tab-planner" aria-selected="false"
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
           4. Planlegger
+        </button>
+        <button type="button" role="tab" id="tab-labels" aria-selected="false"
+          class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
+          5. Merkelapper
         </button>
         <button type="button" role="tab" id="tab-guide" aria-selected="false"
           class="px-3 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap">
@@ -962,20 +1009,16 @@
                     <span>Kabinett + Skuff</span>
                   </label>
                   <label class="radio-card flex items-center gap-1.5 p-1.5 rounded-md border bg-[var(--card)] text-xs font-semibold">
-                    <input type="radio" name="drw-view" value="apothecary">
-                    <span>Apotekerbenk 2×2</span>
-                  </label>
-                  <label class="radio-card flex items-center gap-1.5 p-1.5 rounded-md border bg-[var(--card)] text-xs font-semibold">
-                    <input type="radio" name="drw-view" value="handle">
-                    <span>Kun håndtak</span>
+                    <input type="radio" name="drw-view" value="housing">
+                    <span>Kun kabinett</span>
                   </label>
                   <label class="radio-card flex items-center gap-1.5 p-1.5 rounded-md border bg-[var(--card)] text-xs font-semibold">
                     <input type="radio" name="drw-view" value="tray">
                     <span>Kun skuff</span>
                   </label>
-                  <label class="radio-card col-span-2 flex items-center gap-1.5 p-1.5 rounded-md border bg-[var(--card)] text-xs font-semibold">
-                    <input type="radio" name="drw-view" value="housing">
-                    <span>Kun kabinett (skuffehus)</span>
+                  <label class="radio-card flex items-center gap-1.5 p-1.5 rounded-md border bg-[var(--card)] text-xs font-semibold">
+                    <input type="radio" name="drw-view" value="handle">
+                    <span>Kun håndtak</span>
                   </label>
                 </div>
               </fieldset>
@@ -1069,6 +1112,23 @@
                 </div>
               </div>
 
+              <div id="drw-notch-opts" class="space-y-2 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
+                <div>
+                  <label for="drw-label-slot" class="block text-xs font-semibold ui-label mb-1">Merkelapp-spor i front</label>
+                  <select id="drw-label-slot" class="w-full rounded-md border bg-[var(--card)] px-2 py-1.5 text-xs font-medium">
+                    <option value="none" selected>Av (glatt front)</option>
+                    <option value="small">Liten (S) · 34 × 9 mm</option>
+                    <option value="medium">Medium (M) · 54 × 12 mm</option>
+                    <option value="large">Stor (L) · 68 × 18 mm</option>
+                  </select>
+                </div>
+                <div id="drw-label-slot-dim" class="hidden text-[11px] font-mono font-medium ui-sub"></div>
+                <button type="button" id="btn-open-label-editor"
+                  class="w-full py-1.5 px-2.5 rounded-md border ui-border bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold transition cursor-pointer">
+                  ✎ Lag &amp; print merkelapper (A4)
+                </button>
+              </div>
+
               <div id="drw-handle-opts" class="hidden space-y-2 p-2.5 rounded-lg bg-[var(--content)] border ui-border">
                 <div class="grid grid-cols-2 gap-2">
                   <div>
@@ -1102,6 +1162,10 @@
                     <button type="button" data-hcolor="#26282b" title="Matt sort" aria-label="Matt sort" aria-pressed="false" class="cswatch hswatch-btn" style="background:#26282b"></button>
                   </div>
                 </div>
+                <button type="button" id="btn-open-label-editor-handle"
+                  class="w-full py-1.5 px-2.5 rounded-md border ui-border bg-[var(--card)] hover:border-[var(--primary)] text-xs font-semibold transition cursor-pointer">
+                  ✎ Lag &amp; print merkelapper (A4)
+                </button>
               </div>
 
               <div class="space-y-1">
@@ -1265,7 +1329,105 @@
           </div>
         </section>
 
-        <!-- PANEL 5: GRIDFINITY GUIDE (STEP 1) -->
+        <!-- PANEL 5: 1:1 A4 PAPER LABEL EDITOR -->
+        <section id="panel-labels" role="tabpanel" aria-labelledby="tab-labels" hidden="until-found">
+          <div class="bg-[var(--card)] border ui-border rounded-xl p-3.5 space-y-3.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <h2 class="text-sm font-bold truncate">Merkelapp-editor (1:1 A4)</h2>
+                <span id="lbl-size-badge" class="px-2 py-0.5 rounded-full bg-[var(--content)] border ui-border font-mono text-[11px] font-semibold tabular-nums shrink-0">54 × 12 mm</span>
+              </div>
+              <button type="button" class="info-btn shrink-0" popovertarget="pop-lbl-info" aria-label="Om merkelapp-editor">?</button>
+              <div id="pop-lbl-info" popover="auto" class="info-popover space-y-1.5">
+                <p class="font-semibold">1:1 A4-utskrift for skuffer og bokser</p>
+                <p>Lager millimeter-nøyaktige papiretiketter på standard A4-ark. Bruk <strong>Aktiv skuff (auto)</strong> for å matche papirmålet på skuffen du designer i fane 1.</p>
+                <p>Velg <strong>100 % skala</strong> i utskriftsdialogen (skru av «Tilpass side») og sjekk 50 mm kontrollinjalen øverst på arket.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="lbl-preset" class="block font-semibold ui-label mb-1">Størrelse (papirlapp)</label>
+              <select id="lbl-preset" class="w-full rounded-lg border bg-[var(--content)] px-2.5 py-1.5 text-xs font-medium">
+                <option value="active-drawer" selected>Samme som aktiv skuff (auto)</option>
+                <option value="small">Liten (S) · 34 × 9 mm</option>
+                <option value="medium">Medium (M) · 54 × 12 mm</option>
+                <option value="large">Stor (L) · 68 × 18 mm</option>
+                <option value="custom">Egendefinert (mm)</option>
+              </select>
+            </div>
+
+            <div id="lbl-custom-dims" class="hidden grid-cols-2 gap-2">
+              <div>
+                <label for="lbl-w" class="block font-semibold ui-label mb-1">Bredde (mm)</label>
+                <input id="lbl-w" type="number" min="10" max="170" step="0.5" value="54"
+                  class="w-full rounded-lg border bg-[var(--content)] px-2 py-1 text-xs font-medium">
+              </div>
+              <div>
+                <label for="lbl-h" class="block font-semibold ui-label mb-1">Høyde (mm)</label>
+                <input id="lbl-h" type="number" min="6" max="80" step="0.5" value="12"
+                  class="w-full rounded-lg border bg-[var(--content)] px-2 py-1 text-xs font-medium">
+              </div>
+            </div>
+
+            <div>
+              <label for="lbl-lines" class="block font-semibold ui-label mb-1">Skuffetekster (én per linje, | for linje 2)</label>
+              <textarea id="lbl-lines" rows="11"
+                class="w-full rounded-lg border bg-[var(--content)] px-2.5 py-2 text-xs font-mono leading-relaxed">M3 SKRUER | 6–20 mm
+M4 MUTTERE | A2 Rustfri
+MOTSTANDER | 1k – 10k Ω
+LED &amp; DIODER | 3 / 5 mm
+BITS | Torx · Hex · PH
+KRYMPESLANGE | Sort
+KABELSKO | 0,5–2,5 mm²
+MAGNETER | Ø6 × 2 mm</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="lbl-font" class="block font-semibold ui-label mb-1">Skrifttype</label>
+                <select id="lbl-font" class="w-full rounded-lg border bg-[var(--content)] px-2 py-1.5 text-xs font-medium">
+                  <option value="sans" selected>Ren sans</option>
+                  <option value="mono">Teknisk mono</option>
+                  <option value="serif">Apoteker serif</option>
+                </select>
+              </div>
+              <div>
+                <label for="lbl-theme" class="block font-semibold ui-label mb-1">Utseende</label>
+                <select id="lbl-theme" class="w-full rounded-lg border bg-[var(--content)] px-2 py-1.5 text-xs font-medium">
+                  <option value="white" selected>Hvit / Sort tekst</option>
+                  <option value="apothecary">Krem / Apoteker</option>
+                  <option value="dark">Matt sort / Hvit</option>
+                  <option value="sage">Salviegrønn / Hvit</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-center justify-between font-semibold">
+                <label for="lbl-scale" class="ui-label">Tekststørrelse</label>
+                <span id="lbl-scale-val" class="font-mono tabular-nums">100%</span>
+              </div>
+              <input id="lbl-scale" type="range" min="70" max="130" step="5" value="100" class="w-full">
+            </div>
+
+            <div class="flex flex-wrap gap-x-4 gap-y-1.5 pt-0.5">
+              <label for="lbl-crop" class="flex items-center gap-1.5 font-medium cursor-pointer">
+                <input type="checkbox" id="lbl-crop" checked>
+                <span>Klippelinjer</span>
+              </label>
+              <label for="lbl-border" class="flex items-center gap-1.5 font-medium cursor-pointer">
+                <input type="checkbox" id="lbl-border" checked>
+                <span>Ramme</span>
+              </label>
+              <label for="lbl-bold" class="flex items-center gap-1.5 font-medium cursor-pointer">
+                <input type="checkbox" id="lbl-bold" checked>
+                <span>Fet tekst</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 6: GRIDFINITY GUIDE (STEP 1) -->
         <section id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden="until-found">
           <div class="bg-[var(--card)] border ui-border rounded-xl p-3.5 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -1333,7 +1495,7 @@
       </div>
 
       <!-- RIGHT COLUMN: EXPANDED 3D CAD Viewport & Compact Integrated Telemetry -->
-      <div class="min-w-0 lg:sticky lg:top-[58px]">
+      <div id="viewport-column" class="min-w-0 lg:sticky lg:top-[58px]">
         <div class="bg-[var(--card)] border ui-border rounded-xl overflow-hidden flex flex-col">
           <!-- Compact High-Contrast Viewport Toolbar -->
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b ui-border text-xs">
@@ -1427,6 +1589,46 @@
         </div>
       </div>
 
+      <!-- RIGHT COLUMN (TAB 5: LABELS): Full-Screen 1:1 A4 Label Preview & Print Workspace -->
+      <div id="labels-preview-column" class="hidden min-w-0 lg:sticky lg:top-[58px]">
+        <div class="bg-[var(--card)] border ui-border rounded-xl overflow-hidden flex flex-col">
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b ui-border text-xs">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="font-bold whitespace-nowrap">A4-forhåndsvisning (1:1 mm)</span>
+              <span id="lbl-sheet-meta" class="font-mono font-semibold ui-sub truncate"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="inline-flex items-center gap-1 rounded-md border ui-border bg-[var(--content)] px-1 py-0.5">
+                <button type="button" id="btn-lbl-zoom-out" aria-label="Zoom ut"
+                  class="w-6 h-5 rounded hover:bg-[var(--card)] font-bold cursor-pointer">−</button>
+                <button type="button" id="btn-lbl-zoom-fit" title="Tilbakestill zoom"
+                  class="px-1.5 h-5 rounded hover:bg-[var(--card)] font-mono text-[11px] font-semibold tabular-nums cursor-pointer"><span id="lbl-zoom-val">100%</span></button>
+                <button type="button" id="btn-lbl-zoom-in" aria-label="Zoom inn"
+                  class="w-6 h-5 rounded hover:bg-[var(--card)] font-bold cursor-pointer">+</button>
+              </div>
+              <button type="button" id="btn-lbl-svg"
+                class="py-1.5 px-3 rounded-lg border ui-border bg-[var(--content)] hover:border-[var(--primary)] font-semibold text-xs transition cursor-pointer">
+                ↓ Last ned A4 (.SVG)
+              </button>
+              <button type="button" id="btn-lbl-print"
+                class="py-1.5 px-3.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 font-semibold text-xs transition cursor-pointer">
+                Skriv ut A4 (1:1 mm)
+              </button>
+            </div>
+          </div>
+
+          <!-- Full-Height Scrollable A4 Preview Canvas -->
+          <div id="lbl-preview-box" class="w-full h-[520px] sm:h-[640px] lg:h-[calc(100vh-150px)] lg:min-h-[540px] overflow-auto bg-[var(--content)] p-4 sm:p-6 space-y-5"></div>
+
+          <!-- Compact Footer -->
+          <div class="px-3 py-2 border-t ui-border bg-[var(--card)] text-xs ui-sub">
+            Tips: Velg 100 % skala i utskriftsdialogen (skru av «Tilpass side») og sjekk 50 mm kontrollinjalen øverst på arket.
+          </div>
+        </div>
+      </div>
+
     </div>
   </main>
 
@@ -1491,6 +1693,9 @@
       </p>
     </div>
   </dialog>
+
+  <!-- Hidden 1:1 A4 Print Sheet Container (shown only during @media print) -->
+  <div id="print-label-sheet" aria-hidden="true"></div>
 
   <script>
   (() => {
@@ -2928,6 +3133,19 @@
     }
 
     // ---- Apothecary Drawer System ("Apotekerbenk") ----
+    const LABEL_SLOT_PRESETS = {
+      small: { key: 'small', w: 34, h: 9, nameNb: 'Liten (S)', nameEn: 'Small (S)' },
+      medium: { key: 'medium', w: 54, h: 12, nameNb: 'Medium (M)', nameEn: 'Medium (M)' },
+      large: { key: 'large', w: 68, h: 18, nameNb: 'Stor (L)', nameEn: 'Large (L)' },
+    };
+
+    function normalizeLabelSlotPreset(v) {
+      if (v === 'small' || v === '9mm') return 'small';
+      if (v === 'medium' || v === '12mm') return 'medium';
+      if (v === 'large' || v === '18mm') return 'large';
+      return 'none';
+    }
+
     function calculateDrawerCabinetSpec(params = {}) {
       const cabinetMode = params.cabinetMode === 'gridfinity' ? 'gridfinity' : 'compact';
       const innerGx = Math.max(1, Math.min(5, Math.round(params.innerGx ?? 2)));
@@ -2939,6 +3157,7 @@
       const trayFloor = 1.4;
       const wallStyle = params.wallStyle || 'low';
       const handleStyle = params.handleStyle === 'apothecary' ? 'apothecary' : 'notch';
+      const labelSlotPreset = normalizeLabelSlotPreset(params.labelSlot);
       const mountStyle = params.mountStyle === 'glue' ? 'glue' : 'screws';
       const requestedHandleSize = params.handleSize || 'standard';
       const topGrid = params.topGrid !== false;
@@ -3045,11 +3264,52 @@
       )).toFixed(4);
       const screwHoleZ = +(handleCenterZ + handleSpec.holeY).toFixed(4);
 
+      let notchDepth = handleStyle === 'notch' ? +(Math.min(13.0, Math.max(5.0, (frontH - zGridTop) * 0.42))).toFixed(4) : 0;
+      const inW = trayW - 2 * trayWall;
+      let labelSlot = { enabled: false, preset: labelSlotPreset, paperW: 0, paperH: 0 };
+      if (handleStyle === 'notch' && labelSlotPreset !== 'none') {
+        const presetDef = LABEL_SLOT_PRESETS[labelSlotPreset] || LABEL_SLOT_PRESETS.medium;
+        const reqH = presetDef.h;
+        const targetW = presetDef.w;
+        const frameDepth = 2.0, slotGap = 0.8, shelfH = 1.4, botLipOverlap = 1.2, railW = 1.6, lipOverlap = 1.6, slotClearW = 0.6;
+        const minNotch = 5.0;
+        const neededZSpan = frameDepth + shelfH + reqH;
+        const maxNotchForReq = frontH - 0.8 - 0.4 - neededZSpan;
+        if (maxNotchForReq < notchDepth) {
+          notchDepth = +(Math.max(minNotch, Math.min(notchDepth, maxNotchForReq))).toFixed(4);
+        }
+        const zNotchBot = +(frontH - notchDepth).toFixed(4);
+        const availForPaperH = zNotchBot - 0.8 - 0.4 - frameDepth - shelfH;
+        const paperH = +(Math.min(reqH, Math.floor(availForPaperH * 2) / 2)).toFixed(1);
+        const maxPaperW = Math.floor((inW - 2 * (railW + 1.0) - slotClearW) / 2) * 2;
+        const paperW = Math.max(0, Math.min(targetW, maxPaperW));
+        const slotW = +(paperW + slotClearW).toFixed(4);
+        const frameW = +(slotW + 2 * railW).toFixed(4);
+        const winW = +(slotW - 2 * lipOverlap).toFixed(4);
+        const totalFrameH = frameDepth + shelfH + paperH;
+        const zRampBot = +(0.4 + Math.max(0, (zNotchBot - 0.8 - 0.4 - totalFrameH) * 0.45)).toFixed(4);
+        const zFrameBot = +(zRampBot + frameDepth).toFixed(4);
+        const zSlotBot = +(zFrameBot + shelfH).toFixed(4);
+        const zWinBot = +(zSlotBot + botLipOverlap).toFixed(4);
+        const zFrameTop = +(zSlotBot + paperH).toFixed(4);
+        const fits = paperW >= 16 && paperH >= 6.0 && frameW < inW - 1.2 && winW >= 10 && zFrameTop < zNotchBot - 0.35;
+        if (fits) {
+          labelSlot = {
+            enabled: true, preset: labelSlotPreset, paperW, paperH,
+            slotW, frameW, winW, frameDepth, slotGap, shelfH, botLipOverlap, railW, lipOverlap,
+            zRampBot, zFrameBot, zSlotBot, zWinBot, zFrameTop,
+            clampedW: paperW < targetW - 0.1,
+            clampedH: paperH < reqH - 0.1,
+            clamped: paperW < targetW - 0.1 || paperH < reqH - 0.1,
+          };
+        }
+      }
+
       return {
         cabinetMode, innerGx, innerGy, innerBinU, allowBinLip, outerGx, outerGy, outerW, outerD,
         storageEfficiencyPct, housingWall, backWall, ceilingT, slideClearance, trayWall, trayFloor, zGridTop,
         wallStyle, handleStyle, mountStyle, handleSize, requestedHandleSize, fitsStandard, fitsCompact,
-        handleSpec, handleCenterZ, screwHoleZ, topGrid, stackingRimH, zFloorTop, zCeilBot, housingU, H,
+        handleSpec, handleCenterZ, screwHoleZ, notchDepth, labelSlot, topGrid, stackingRimH, zFloorTop, zCeilBot, housingU, H,
         totalHousingH, openingW, openingD, openingH, trayW, trayD, frontH, sideH, maxDrawerPullMm, dovetail,
       };
     }
@@ -3480,7 +3740,7 @@
 
     function generateDrawerTray(params = {}) {
       const spec = calculateDrawerCabinetSpec(params);
-      const { innerGx, innerGy, trayW, trayD, trayWall, trayFloor, zGridTop, frontH, sideH, handleStyle, mountStyle, handleSpec, screwHoleZ } = spec;
+      const { innerGx, innerGy, trayW, trayD, trayWall, trayFloor, zGridTop, frontH, sideH, handleStyle, mountStyle, handleSpec, screwHoleZ, notchDepth, labelSlot } = spec;
       const segs = 4, mesh = new MeshBuilder(), pitch = SPEC.PITCH, half = pitch / 2;
       const outX0 = -trayW / 2, outX1 = trayW / 2, outY0 = -trayD / 2, outY1 = trayD / 2;
       const inX0 = outX0 + trayWall, inX1 = outX1 - trayWall, inY0 = outY0 + trayWall, inY1 = outY1 - trayWall;
@@ -3536,12 +3796,20 @@
         screwHoleZ - patchHalf > zGridTop + 0.5 &&
         screwHoleZ + patchHalf < frontH - 0.5;
 
+      const ls = labelSlot && labelSlot.enabled ? labelSlot : null;
       const notchHalfW = Math.min((trayW - 2 * trayWall - 4) / 2, Math.max(10, (trayW * 0.44) / 2));
+      const zNotchBot = +(frontH - notchDepth).toFixed(4);
+      const notchBevel = handleStyle === 'notch' ? Math.min(notchDepth * 0.7, notchHalfW * 0.4) : 0;
+      const nInnerL = +(-notchHalfW + notchBevel).toFixed(4);
+      const nInnerR = +(+notchHalfW - notchBevel).toFixed(4);
       let extraFrontXs = [];
       if (canDrillHoles) {
         extraFrontXs = [-holeHalf - patchHalf, -holeHalf + patchHalf, holeHalf - patchHalf, holeHalf + patchHalf];
       } else if (handleStyle === 'notch') {
-        extraFrontXs = [-notchHalfW, notchHalfW];
+        extraFrontXs = [-notchHalfW, nInnerL, nInnerR, notchHalfW];
+        if (ls) {
+          extraFrontXs.push(-ls.frameW / 2, -ls.slotW / 2, -ls.winW / 2, ls.winW / 2, ls.slotW / 2, ls.frameW / 2);
+        }
       }
 
       const holeIntervals = canDrillHoles
@@ -3551,6 +3819,14 @@
       const cleanGxsForFront = gxs.filter(x => !inHoleX(x));
       const frontInXs = insertSorted([inX0, ...cleanGxsForFront, inX1], extraFrontXs);
       const fullInXs = [inX0, ...gxs, inX1], fullInYs = [inY0, ...gys, inY1];
+
+      const snapFrontX = v => frontInXs.reduce((best, x) => Math.abs(x - v) < Math.abs(best - v) ? x : best, frontInXs[0]);
+      const xFrameL = ls ? snapFrontX(-ls.frameW / 2) : 0;
+      const xSlotL = ls ? snapFrontX(-ls.slotW / 2) : 0;
+      const xWinL = ls ? snapFrontX(-ls.winW / 2) : 0;
+      const xWinR = ls ? snapFrontX(ls.winW / 2) : 0;
+      const xSlotR = ls ? snapFrontX(ls.slotW / 2) : 0;
+      const xFrameR = ls ? snapFrontX(ls.frameW / 2) : 0;
 
       function addMonotonicDeckStripY(xsA, yA, xsB, yB, z) {
         let ia = 0, ib = 0;
@@ -3592,11 +3868,7 @@
 
       const hasHighFront = frontH > sideH + 0.1;
       const frontOuterXs = [outX0, ...frontInXs, outX1];
-      const notchDepth = handleStyle === 'notch' ? Math.min(13.0, Math.max(5.0, (frontH - zGridTop) * 0.42)) : 0;
-      const zNotchBot = +(frontH - notchDepth).toFixed(4);
-      const notchBevel = handleStyle === 'notch' ? Math.min(notchDepth * 0.7, notchHalfW * 0.4) : 0;
-      const nInnerL = -notchHalfW + notchBevel, nInnerR = +notchHalfW - notchBevel;
-      const frontTopXs = handleStyle === 'notch' ? insertSorted(frontOuterXs, [nInnerL, nInnerR]) : frontOuterXs;
+      const frontTopXs = frontOuterXs;
       const frontTopAt = (x) => {
         if (handleStyle !== 'notch') return frontH;
         if (x <= -notchHalfW + 1e-4 || x >= notchHalfW - 1e-4) return frontH;
@@ -3642,19 +3914,40 @@
       }
       const sideCornerZs = hasHighFront ? [zGridTop, ...inInnerAboveSide] : [zGridTop, frontH];
 
+      const frameZs = ls ? [0, ls.zRampBot, ls.zFrameBot, ls.zSlotBot, ls.zWinBot, ls.zFrameTop] : null;
+
       for (let i = 0; i < frontInXs.length - 1; i++) {
         const xa = frontInXs[i], xb = frontInXs[i + 1];
         if (handleStyle === 'notch') {
-          const pts = [xa, ...frontTopXs.filter(x => x > xa + 1e-4 && x < xb - 1e-4), xb];
-          for (let k = 0; k < pts.length - 1; k++) mesh.addTriPts([xa, outY0, 0], [pts[k + 1], outY0, frontTopAt(pts[k + 1])], [pts[k], outY0, frontTopAt(pts[k])]);
-          mesh.addTriPts([xa, outY0, 0], [xb, outY0, 0], [xb, outY0, frontTopAt(xb)]);
+          const zTopA = frontTopAt(xa), zTopB = frontTopAt(xb);
+          const xm = (xa + xb) / 2;
+          if (ls && xm > xFrameL && xm < xFrameR) {
+            // Inside label frame X-span: emit flat front wall below ramp, open slot back wall, and strictly convex quad above frame
+            mesh.addQuadPts([xa, outY0, 0], [xb, outY0, 0], [xb, outY0, ls.zRampBot], [xa, outY0, ls.zRampBot]);
+            if (xm > xSlotL && xm < xSlotR) {
+              mesh.addQuadPts([xa, outY0, ls.zSlotBot], [xb, outY0, ls.zSlotBot], [xb, outY0, ls.zWinBot], [xa, outY0, ls.zWinBot]);
+              mesh.addQuadPts([xa, outY0, ls.zWinBot], [xb, outY0, ls.zWinBot], [xb, outY0, ls.zFrameTop], [xa, outY0, ls.zFrameTop]);
+            }
+            mesh.addQuadPts([xa, outY0, ls.zFrameTop], [xb, outY0, ls.zFrameTop], [xb, outY0, zTopB], [xa, outY0, zTopA]);
+          } else if (ls && Math.abs(xb - xFrameL) < 1e-4) {
+            // Immediately left of label frame: split right edge at frameZs so zero T-junctions
+            const zR = [...frameZs, zTopB];
+            mesh.addTriPts([xa, outY0, 0], [xb, outY0, zTopB], [xa, outY0, zTopA]);
+            for (let m = 0; m < zR.length - 1; m++) mesh.addTriPts([xa, outY0, 0], [xb, outY0, zR[m]], [xb, outY0, zR[m + 1]]);
+          } else if (ls && Math.abs(xa - xFrameR) < 1e-4) {
+            // Immediately right of label frame: split left edge at frameZs so zero T-junctions
+            const zL = [...frameZs, zTopA];
+            mesh.addTriPts([xb, outY0, 0], [xb, outY0, zTopB], [xa, outY0, zTopA]);
+            for (let m = 0; m < zL.length - 1; m++) mesh.addTriPts([xb, outY0, 0], [xa, outY0, zL[m + 1]], [xa, outY0, zL[m]]);
+          } else {
+            mesh.addQuadPts([xa, outY0, 0], [xb, outY0, 0], [xb, outY0, zTopB], [xa, outY0, zTopA]);
+          }
           if (hasHighFront && (i === 0 || i === frontInXs.length - 2)) {
-            const zsL = i === 0 ? [zGridTop, sideH, frontTopAt(xa)] : [zGridTop, frontTopAt(xa)];
-            const zsR = i === frontInXs.length - 2 ? [zGridTop, sideH, frontTopAt(xb)] : [zGridTop, frontTopAt(xb)];
+            const zsL = i === 0 ? [zGridTop, sideH, zTopA] : [zGridTop, zTopA];
+            const zsR = i === frontInXs.length - 2 ? [zGridTop, sideH, zTopB] : [zGridTop, zTopB];
             emitVerticalStripY(inY0, xa, zsL, xb, zsR, true);
           } else {
-            for (let k = 0; k < pts.length - 1; k++) mesh.addTriPts([pts[k], inY0, frontTopAt(pts[k])], [pts[k + 1], inY0, frontTopAt(pts[k + 1])], [xb, inY0, zGridTop]);
-            mesh.addTriPts([xa, inY0, zGridTop], [xa, inY0, frontTopAt(xa)], [xb, inY0, zGridTop]);
+            mesh.addQuadPts([xa, inY0, zGridTop], [xa, inY0, zTopA], [xb, inY0, zTopB], [xb, inY0, zGridTop]);
           }
           continue;
         }
@@ -3678,6 +3971,49 @@
         } else {
           emitVerticalStripY(inY0, xa, colInZsL, xb, colInZsR, true);
         }
+      }
+
+      // Support-free slide-in paper label frame (voxel-boundary U-pocket + 45° underside chamfer)
+      if (ls) {
+        const voxXs = frontInXs.filter(x => x >= xFrameL - 1e-4 && x <= xFrameR + 1e-4);
+        const y2 = +(outY0 - ls.frameDepth).toFixed(4);
+        const y1 = +(outY0 - ls.slotGap).toFixed(4);
+        const y0 = outY0;
+        const voxYs = [y2, y1, y0];
+        const voxZs = [ls.zFrameBot, ls.zSlotBot, ls.zWinBot, ls.zFrameTop];
+        const nC = voxXs.length - 1;
+        const isSolid = (c, j, k) => {
+          if (c < 0 || c >= nC || j < 0 || j >= 2 || k < 0 || k >= 3) return false;
+          if (k === 0) return true;
+          const xm = (voxXs[c] + voxXs[c + 1]) / 2;
+          const inRail = xm < xSlotL || xm > xSlotR;
+          if (k === 1) return j === 0 ? true : inRail;
+          const inWindow = xm > xWinL && xm < xWinR;
+          return j === 0 ? !inWindow : inRail;
+        };
+        for (let c = 0; c < nC; c++) {
+          const xA = voxXs[c], xB = voxXs[c + 1];
+          for (let j = 0; j < 2; j++) {
+            const yA = voxYs[j], yB = voxYs[j + 1];
+            for (let k = 0; k < 3; k++) {
+              if (!isSolid(c, j, k)) continue;
+              const zA = voxZs[k], zB = voxZs[k + 1];
+              if (!isSolid(c - 1, j, k)) mesh.addQuadPts([xA, yA, zA], [xA, yA, zB], [xA, yB, zB], [xA, yB, zA]);
+              if (!isSolid(c + 1, j, k)) mesh.addQuadPts([xB, yA, zA], [xB, yB, zA], [xB, yB, zB], [xB, yA, zB]);
+              if (!isSolid(c, j - 1, k)) mesh.addQuadPts([xA, yA, zA], [xB, yA, zA], [xB, yA, zB], [xA, yA, zB]);
+              if (j < 1 && !isSolid(c, j + 1, k)) mesh.addQuadPts([xA, yB, zA], [xA, yB, zB], [xB, yB, zB], [xB, yB, zA]);
+              if (k > 0 && !isSolid(c, j, k - 1)) mesh.addQuadPts([xA, yA, zA], [xA, yB, zA], [xB, yB, zA], [xB, yA, zA]);
+              if (!isSolid(c, j, k + 1)) mesh.addQuadPts([xA, yA, zB], [xB, yA, zB], [xB, yB, zB], [xA, yB, zB]);
+            }
+          }
+          // 45° support-free underside ramp below bottom shelf
+          mesh.addQuadPts([xA, y0, ls.zRampBot], [xB, y0, ls.zRampBot], [xB, y2, ls.zFrameBot], [xA, y2, ls.zFrameBot]);
+        }
+        // Left & right triangular ramp end caps (split at y1 to share edges with j=0 and j=1)
+        mesh.addTriPts([xFrameL, y0, ls.zRampBot], [xFrameL, y2, ls.zFrameBot], [xFrameL, y1, ls.zFrameBot]);
+        mesh.addTriPts([xFrameL, y0, ls.zRampBot], [xFrameL, y1, ls.zFrameBot], [xFrameL, y0, ls.zFrameBot]);
+        mesh.addTriPts([xFrameR, y0, ls.zRampBot], [xFrameR, y1, ls.zFrameBot], [xFrameR, y2, ls.zFrameBot]);
+        mesh.addTriPts([xFrameR, y0, ls.zRampBot], [xFrameR, y0, ls.zFrameBot], [xFrameR, y1, ls.zFrameBot]);
       }
 
       const botLoop2D = [];
@@ -3928,7 +4264,11 @@ module place_dt(mode) {
 
     function generateDrawerTrayOpenSCAD(p) {
       const s = calculateDrawerCabinetSpec(p);
-      return `// Gridfinity Apotekerbenk — Uttrekksskuff (${s.innerGx}x${s.innerGy} Gridfinity-bunn)\n// Skruehull på front: ${s.mountStyle === 'screws' && s.handleStyle === 'apothecary' ? `2x Ø${s.handleSpec.holeD} mm (M2), c/c ${s.handleSpec.holeSpacing} mm` : 'ingen'}\n// Printes flatt på bunnen, 100% støttefri!\n$fn = 32;\ninner_gx = ${s.innerGx}; inner_gy = ${s.innerGy}; tray_w = ${s.trayW}; tray_d = ${s.trayD}; tray_wall = ${s.trayWall}; side_h = ${s.sideH}; front_h = ${s.frontH};\nhole_cc = ${s.handleSpec.holeSpacing}; hole_z = ${s.screwHoleZ}; hole_d = ${s.handleSpec.holeD}; drill_holes = ${s.handleStyle === 'apothecary' && s.mountStyle === 'screws' ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}\nmodule socket(){hull(){linear_extrude(0.01)rrect(36.3,36.3,1.15);translate([0,0,0.7])linear_extrude(0.01)rrect(37.7,37.7,1.85);}translate([0,0,0.7])linear_extrude(1.8)rrect(37.7,37.7,1.85);hull(){translate([0,0,2.5])linear_extrude(0.01)rrect(37.7,37.7,1.85);translate([0,0,4.7])linear_extrude(0.01)rrect(41.8,41.8,3.9);}}\ndifference(){\n  union(){translate([0,0,side_h/2])cube([tray_w,tray_d,side_h],center=true);translate([0,-tray_d/2+tray_wall/2,front_h/2])cube([tray_w,tray_wall,front_h],center=true);}\n  translate([0,0,6.05+front_h/2])cube([tray_w-2*tray_wall,tray_d-2*tray_wall,front_h],center=true);\n  for(c=[0:inner_gx-1],r=[0:inner_gy-1])translate([-(inner_gx*42)/2+(c+0.5)*42,-(inner_gy*42)/2+(r+0.5)*42,1.4])socket();\n  if(drill_holes)for(sx=[-hole_cc/2,hole_cc/2])translate([sx,-tray_d/2-1,hole_z])rotate([-90,0,0])cylinder(d=hole_d,h=tray_wall+2);\n}\n`;
+      const ls = s.labelSlot;
+      const labelScad = ls && ls.enabled
+        ? `\n  // Støttefritt merkelapp-spor i front (papirmål ${ls.paperW}x${ls.paperH} mm, 45° bunnkant)\n  difference() {\n    union() {\n      translate([0, -tray_d/2 - ${ls.frameDepth}/2, ${(ls.zFrameBot + (ls.zFrameTop - ls.zFrameBot) / 2).toFixed(2)}]) cube([${ls.frameW.toFixed(2)}, ${ls.frameDepth.toFixed(2)}, ${(ls.zFrameTop - ls.zFrameBot).toFixed(2)}], center=true);\n      hull() {\n        translate([0, -tray_d/2, ${ls.zRampBot.toFixed(2)}]) cube([${ls.frameW.toFixed(2)}, 0.02, 0.02], center=true);\n        translate([0, -tray_d/2 - ${ls.frameDepth}/2, ${ls.zFrameBot.toFixed(2)}]) cube([${ls.frameW.toFixed(2)}, ${ls.frameDepth.toFixed(2)}, 0.02], center=true);\n      }\n    }\n    translate([0, -tray_d/2 - ${ls.slotGap}/2, ${(ls.zSlotBot + ls.paperH / 2 + 1).toFixed(2)}]) cube([${ls.slotW.toFixed(2)}, ${(ls.slotGap + 0.1).toFixed(2)}, ${(ls.paperH + 2.2).toFixed(2)}], center=true);\n    translate([0, -tray_d/2 - ${ls.frameDepth}/2 - 0.5, ${(ls.zWinBot + (ls.zFrameTop - ls.zWinBot) / 2 + 1).toFixed(2)}]) cube([${ls.winW.toFixed(2)}, ${(ls.frameDepth + 1.5).toFixed(2)}, ${(ls.zFrameTop - ls.zWinBot + 2.2).toFixed(2)}], center=true);\n  }\n`
+        : '';
+      return `// Gridfinity Apotekerbenk — Uttrekksskuff (${s.innerGx}x${s.innerGy} Gridfinity-bunn${ls && ls.enabled ? `, merkelapp-spor ${ls.paperW}x${ls.paperH} mm` : ''})\n// Skruehull på front: ${s.mountStyle === 'screws' && s.handleStyle === 'apothecary' ? `2x Ø${s.handleSpec.holeD} mm (M2), c/c ${s.handleSpec.holeSpacing} mm` : 'ingen'}\n// Printes flatt på bunnen, 100% støttefri!\n$fn = 32;\ninner_gx = ${s.innerGx}; inner_gy = ${s.innerGy}; tray_w = ${s.trayW}; tray_d = ${s.trayD}; tray_wall = ${s.trayWall}; side_h = ${s.sideH}; front_h = ${s.frontH};\nhole_cc = ${s.handleSpec.holeSpacing}; hole_z = ${s.screwHoleZ}; hole_d = ${s.handleSpec.holeD}; drill_holes = ${s.handleStyle === 'apothecary' && s.mountStyle === 'screws' ? 'true' : 'false'};\nmodule rrect(w,d,r){offset(r=r)square([w-2*r,d-2*r],center=true);}\nmodule socket(){hull(){linear_extrude(0.01)rrect(36.3,36.3,1.15);translate([0,0,0.7])linear_extrude(0.01)rrect(37.7,37.7,1.85);}translate([0,0,0.7])linear_extrude(1.8)rrect(37.7,37.7,1.85);hull(){translate([0,0,2.5])linear_extrude(0.01)rrect(37.7,37.7,1.85);translate([0,0,4.7])linear_extrude(0.01)rrect(41.8,41.8,3.9);}}\nunion() {\ndifference(){\n  union(){translate([0,0,side_h/2])cube([tray_w,tray_d,side_h],center=true);translate([0,-tray_d/2+tray_wall/2,front_h/2])cube([tray_w,tray_wall,front_h],center=true);}\n  translate([0,0,6.05+front_h/2])cube([tray_w-2*tray_wall,tray_d-2*tray_wall,front_h],center=true);\n  for(c=[0:inner_gx-1],r=[0:inner_gy-1])translate([-(inner_gx*42)/2+(c+0.5)*42,-(inner_gy*42)/2+(r+0.5)*42,1.4])socket();\n  if(drill_holes)for(sx=[-hole_cc/2,hole_cc/2])translate([sx,-tray_d/2-1,hole_z])rotate([-90,0,0])cylinder(d=hole_d,h=tray_wall+2);\n}${labelScad}\n}\n`;
     }
 
     function generateApothecaryHandleOpenSCAD(p) {
@@ -4469,6 +4809,7 @@ module place_dt(mode) {
       '2. Bokser': '2. Bins',
       '3. Baseplate': '3. Baseplate',
       '4. Planlegger': '4. Planner',
+      '5. Merkelapper': '5. Labels',
       'Guide': 'Guide',
       'Import/Eksport': 'Import/Export',
       'Lagre & last inn oppsett (JSON)': 'Save & load setup (JSON)',
@@ -4594,10 +4935,9 @@ module place_dt(mode) {
       'Modulær Apotekerbenk i Gridfinity': 'Modular Gridfinity Apothecary Chest',
       '3D-visning': '3D View',
       'Kabinett + Skuff': 'Cabinet + Drawer',
-      'Apotekerbenk 2×2': 'Apothecary 2×2',
-      'Kun håndtak': 'Handle only',
+      'Kun kabinett': 'Cabinet only',
       'Kun skuff': 'Drawer only',
-      'Kun kabinett (skuffehus)': 'Cabinet only (housing)',
+      'Kun håndtak': 'Handle only',
       'Trekk ut skuff': 'Pull out drawer',
       'Vis eksempelboks i skuffen': 'Show sample bin inside drawer',
       'Kabinett-størrelse': 'Cabinet Sizing',
@@ -4714,6 +5054,36 @@ module place_dt(mode) {
       'Lagre fil…': 'Save file…',
       'Forhåndsvisning av generert fil': 'Generated file preview',
       'Detaljer': 'Details',
+      'Merkelapp-spor i front': 'Front label slot',
+      'Av (glatt front)': 'Off (smooth front)',
+      'Liten (S) · 34 × 9 mm': 'Small (S) · 34 × 9 mm',
+      'Medium (M) · 54 × 12 mm': 'Medium (M) · 54 × 12 mm',
+      'Stor (L) · 68 × 18 mm': 'Large (L) · 68 × 18 mm',
+      '✎ Lag & print merkelapper (A4)': '✎ Create & print labels (A4)',
+      'Merkelapp-editor (1:1 A4)': 'Label Editor (1:1 A4)',
+      'Størrelse (papirlapp)': 'Size (paper label)',
+      'Samme som aktiv skuff (auto)': 'Match active drawer (auto)',
+      'Egendefinert (mm)': 'Custom (mm)',
+      'Skuffetekster (én per linje, | for linje 2)': 'Drawer labels (one per line, | for line 2)',
+      'Skrifttype': 'Font',
+      'Ren sans': 'Clean sans',
+      'Teknisk mono': 'Technical mono',
+      'Apoteker serif': 'Apothecary serif',
+      'Utseende': 'Theme',
+      'Hvit / Sort tekst': 'White / Black text',
+      'Krem / Apoteker': 'Cream / Apothecary',
+      'Matt sort / Hvit': 'Matte black / White',
+      'Salviegrønn / Hvit': 'Sage green / White',
+      'Tekststørrelse': 'Text size',
+      'Klippelinjer': 'Crop marks',
+      'Ramme': 'Border',
+      'Fet tekst': 'Bold',
+      'Skriv ut A4 (1:1 mm)': 'Print A4 (1:1 mm)',
+      '↓ Last ned A4 (.SVG)': '↓ Download A4 (.SVG)',
+      'A4-forhåndsvisning (1:1 mm)': 'A4 Preview (1:1 mm)',
+      '1:1 A4-utskrift for skuffer og bokser': '1:1 A4 printing for drawers and bins',
+      'Tips: Velg 100 % skala i utskriftsdialogen (skru av «Tilpass side») og sjekk 50 mm kontrollinjalen øverst på arket.':
+        'Tip: Print at 100% scale (disable "Fit to page") and verify the 50 mm calibration ruler at the top of the sheet.',
     };
 
     const DOM_HTML_EN = {
@@ -4771,6 +5141,10 @@ module place_dt(mode) {
         '<strong>Right-click or Shift + drag:</strong> Pan camera',
       '<strong>Tips:</strong> Både ASCII <code class="font-mono">.stl</code> og <code class="font-mono">.obj</code> åpnes rett i Bambu Studio, PrusaSlicer, OrcaSlicer og Cura med eksakte millimeter-mål.':
         '<strong>Tip:</strong> Both ASCII <code class="font-mono">.stl</code> and <code class="font-mono">.obj</code> open directly in Creality Print, Bambu Studio, PrusaSlicer, OrcaSlicer, and Cura with exact millimeter dimensions.',
+      'Lager millimeter-nøyaktige papiretiketter på standard A4-ark. Bruk <strong>Aktiv skuff (auto)</strong> for å matche papirmålet på skuffen du designer i fane 1.':
+        'Creates millimeter-accurate paper labels on standard A4 sheets. Use <strong>Active drawer (auto)</strong> to match the paper size of the drawer designed in tab 1.',
+      'Velg <strong>100 % skala</strong> i utskriftsdialogen (skru av «Tilpass side») og sjekk 50 mm kontrollinjalen øverst på arket.':
+        'Select <strong>100% scale</strong> in the print dialog (disable "Fit to page") and verify the 50 mm calibration ruler at the top of the sheet.',
     };
 
     const DOM_ATTR_EN = {
@@ -4793,6 +5167,8 @@ module place_dt(mode) {
       'Håndtak metall og lakkfarge': 'Handle metal and finish color',
       'Magnethull i kabinett': 'Cabinet magnet pockets',
       'Hvordan bruke skuffeplanlegger': 'How to use the drawer planner',
+      'Om merkelapp-editor': 'About label editor',
+      'Tilbakestill zoom': 'Reset zoom',
       'Kamera- og musekontroller': 'Camera and mouse controls',
       'Lukk fargevelger': 'Close color picker',
       'Lukk detaljer': 'Close details',
@@ -4814,7 +5190,7 @@ module place_dt(mode) {
 
     function applyDomTranslations(lang) {
       const toEn = lang === 'en';
-      const skipIds = new Set(['bp-tiles-box', 'bp-dim-summary', 'bin-dim-summary', 'bin-elements-list', 'drw-spec-summary', 'details-pop-title', 'planner-palette', 'planner-2d-grid', 'planner-bom', 'color-themes-row', 'color-components-list', 'viewport-title', 'stat-dims', 'stat-filament', 'stat-time', 'stat-mesh', 'slice-z-label', 'export-preview', 'export-modal-meta', 'export-format-badge', 'export-copy-status', 'toast-text', 'cfg-status', 'drw-handle-color-name', 'drw-topgrid-label', 'drw-pull-val', 'drw-clear-val', 'bin-hopper-val', 'bin-rack-slots-val', 'planner-grid-label', 'planner-coverage', 'planner-totals']);
+      const skipIds = new Set(['bp-tiles-box', 'bp-dim-summary', 'bin-dim-summary', 'bin-elements-list', 'drw-spec-summary', 'drw-label-slot-dim', 'details-pop-title', 'lbl-size-badge', 'lbl-scale-val', 'lbl-zoom-val', 'lbl-sheet-meta', 'lbl-preview-box', 'print-label-sheet', 'planner-palette', 'planner-2d-grid', 'planner-bom', 'color-themes-row', 'color-components-list', 'viewport-title', 'stat-dims', 'stat-filament', 'stat-time', 'stat-mesh', 'slice-z-label', 'export-preview', 'export-modal-meta', 'export-format-badge', 'export-copy-status', 'toast-text', 'cfg-status', 'drw-handle-color-name', 'drw-topgrid-label', 'drw-pull-val', 'drw-clear-val', 'bin-hopper-val', 'bin-rack-slots-val', 'planner-grid-label', 'planner-coverage', 'planner-totals']);
 
       const walk = root => {
         if (!root) return;
@@ -5547,6 +5923,7 @@ module place_dt(mode) {
         innerBinU: Math.max(2, Math.min(8, parseInt($('drw-binu').value, 10) || 4)),
         allowBinLip: $('drw-bin-lip').checked,
         handleStyle: $('drw-handle').value,
+        labelSlot: $('drw-label-slot').value,
         handleSize: $('drw-hsize').value,
         mountStyle: $('drw-mount').value,
         wallStyle: $('drw-wallstyle').value,
@@ -5570,17 +5947,40 @@ module place_dt(mode) {
       const spec = calculateDrawerCabinetSpec(p);
       const hs = spec.handleSpec;
       const dt = spec.dovetail;
+      const ls = spec.labelSlot;
       const isCompact = spec.cabinetMode === 'compact';
       const hasSeparateHandle = p.handleStyle === 'apothecary';
 
       $('drw-pull-val').textContent = `${p.pullPct}%`;
       $('drw-clear-val').textContent = state.lang === 'en' ? `${p.slideClearance.toFixed(2)} mm` : `${p.slideClearance.toFixed(2).replace('.', ',')} mm`;
       $('drw-pull-wrap').classList.toggle('hidden', p.viewMode === 'housing' || p.viewMode === 'tray' || p.viewMode === 'handle');
+      $('drw-notch-opts').classList.toggle('hidden', hasSeparateHandle);
       $('drw-handle-opts').classList.toggle('hidden', !hasSeparateHandle);
       $('btn-drw-handle-stl').disabled = !hasSeparateHandle;
       $('btn-drw-handle-scad').disabled = !hasSeparateHandle;
       $('btn-drw-handle-stl').classList.toggle('opacity-40', !hasSeparateHandle);
       $('btn-drw-handle-scad').classList.toggle('opacity-40', !hasSeparateHandle);
+
+      const fmtDim = v => state.lang === 'en' ? String(v) : String(v).replace('.', ',');
+      const dimEl = $('drw-label-slot-dim');
+      if (dimEl) {
+        if (ls && ls.enabled) {
+          const pDef = LABEL_SLOT_PRESETS[ls.preset];
+          const pName = pDef ? tr(pDef.nameNb, pDef.nameEn) : '';
+          dimEl.classList.remove('hidden');
+          dimEl.textContent = ls.clamped
+            ? tr(
+                `Tilpasset skuff: ${fmtDim(ls.paperW)} × ${fmtDim(ls.paperH)} mm · 45° støttefri`,
+                `Fitted to drawer: ${fmtDim(ls.paperW)} × ${fmtDim(ls.paperH)} mm · 45° support-free`
+              )
+            : tr(
+                `Passer «${pName}» i 5. Merkelapper · 45° støttefri`,
+                `Matches "${pName}" in 5. Labels · 45° support-free`
+              );
+        } else {
+          dimEl.classList.add('hidden');
+        }
+      }
 
       $('drw-topgrid-label').textContent = isCompact
         ? tr('4-sidig stablekant (låser i X/Y ved stabling)', '4-sided stacking rim (locks X/Y when stacked)')
@@ -5593,6 +5993,10 @@ module place_dt(mode) {
       const handleLine = hasSeparateHandle
         ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Håndtak (egen del):', 'Handle (separate):')}</span><span>${hs.totalW}×${hs.totalH} mm · ${hs.holeSpacing} mm c/c${autoSizeNote}</span></div>`
         : `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Håndtak:', 'Handle:')}</span><span>${tr('Innfelt utsparing i skuffefront', 'Recessed notch in drawer front')}</span></div>`;
+
+      const labelSlotLine = (!hasSeparateHandle && ls && ls.enabled)
+        ? `<div class="flex justify-between gap-2 ui-sub"><span>${tr('Merkelapp-spor:', 'Label slot:')}</span><span>${fmtDim(ls.paperW)}×${fmtDim(ls.paperH)} mm (${tr('papir / 12–18 mm tape', 'paper / label strip')})</span></div>`
+        : '';
 
       const dtKindLabel = k => k === 'slot' ? tr('Spor', 'Slot') : tr('Tapp', 'Pin');
       const dtParts = [];
@@ -5613,6 +6017,7 @@ module place_dt(mode) {
         <div class="flex justify-between gap-2"><span>${tr('Skuff (innv. Gridfinity):', 'Drawer (inner Gridfinity):')}</span><strong>${spec.innerGx}×${spec.innerGy} (${spec.innerGx * 42}×${spec.innerGy * 42} mm) · ${tr('ytre', 'outer')} ${spec.trayW.toFixed(1)}×${spec.trayD.toFixed(1)} mm</strong></div>
         <div class="flex justify-between gap-2 ui-sub"><span>${tr('Åpning & klaring:', 'Opening & clearance:')}</span><span>${spec.openingW.toFixed(1)}×${spec.openingH.toFixed(1)} mm (${spec.slideClearance.toFixed(2)} mm/side)</span></div>
         ${handleLine}
+        ${labelSlotLine}
         ${dovetailLine}
       `;
 
@@ -5680,69 +6085,6 @@ module place_dt(mode) {
           ? (p.mountStyle === 'screws' ? tr('2× M2 hull', '2× M2 holes') : tr('glatt front', 'smooth front'))
           : tr('utsparing', 'notch');
         updateTelemetry(trayAnalysis, `${tr('Skuff', 'Drawer')} ${spec.innerGx}×${spec.innerGy} (${frontTag})`);
-        return;
-      }
-
-      if (p.viewMode === 'apothecary') {
-        if (!isCompact) {
-          const bpCols = spec.outerGx * 2, bpRows = spec.outerGy;
-          const bpMesh = generateBaseplate({ cols: bpCols, rows: bpRows, style: 'thin' });
-          const bpAnalysis = bpMesh.analyze();
-          scene.push({ mesh: bpMesh, analysis: bpAnalysis, colorHex: state.baseplateColor, offset: [0, 0, 0] });
-        }
-
-        const flushLocked = dt.hasSide;
-        const stepX = isCompact ? (flushLocked ? spec.outerW : spec.outerW + 0.3) : (spec.outerGx * 42);
-        let col0Housing = housingMesh, col0Analysis = housingAnalysis;
-        let col1Housing = housingMesh, col1Analysis = housingAnalysis;
-        if (flushLocked) {
-          const c0Right = dt.right !== 'none' ? dt.right : (dt.left === 'slot' ? 'pin' : 'slot');
-          const c1Left = c0Right === 'pin' ? 'slot' : 'pin';
-          col0Housing = generateDrawerHousing({ ...p, dovetailLeft: 'none', dovetailRight: c0Right });
-          col0Analysis = col0Housing.analyze();
-          col1Housing = generateDrawerHousing({ ...p, dovetailLeft: c1Left, dovetailRight: 'none' });
-          col1Analysis = col1Housing.analyze();
-        }
-        for (let tier = 0; tier < 2; tier++) {
-          for (let col = 0; col < 2; col++) {
-            const hx = (col - 0.5) * stepX;
-            const hz = tier * spec.H;
-            const thisPull = (tier === 1 && col === 1) ? pullMm : (tier === 0 && col === 0) ? pullMm * 0.35 : 0;
-            scene.push({
-              mesh: col === 0 ? col0Housing : col1Housing,
-              analysis: col === 0 ? col0Analysis : col1Analysis,
-              colorHex: housingCol,
-              offset: [hx, 0, hz],
-            });
-            const ty = trayClosedY - thisPull;
-            const tz = hz + spec.zFloorTop;
-            scene.push({ mesh: trayMesh, analysis: trayAnalysis, colorHex: trayCol, offset: [hx, ty, tz] });
-            if (mountedHandle) {
-              scene.push({ mesh: mountedHandle, analysis: mountedAnalysis, colorHex: handleCol, metallic: handleMet, offset: [hx, ty, tz] });
-            }
-            if (sampleBinMesh && tier === 1 && col === 1) {
-              const bx = hx - (spec.innerGx * 42) / 2 + (sampleGx / 2) * 42;
-              const by = ty - (spec.innerGy * 42) / 2 + (sampleGy / 2) * 42;
-              scene.push({ mesh: sampleBinMesh, analysis: sampleBinAnalysis, colorHex: sampleCol, offset: [bx, by, tz + spec.trayFloor] });
-            }
-          }
-        }
-        viewport.setScene(scene, autoFrame);
-        const hStats = estimatePrintStats(housingAnalysis), tStats = estimatePrintStats(trayAnalysis);
-        const pStats = handleAnalysis ? estimatePrintStats(handleAnalysis) : { filamentG: 0, mins: 0 };
-        const setG = +((hStats.filamentG + tStats.filamentG + pStats.filamentG) * 4).toFixed(0);
-        const setMins = (hStats.mins + tStats.mins + pStats.mins) * 4;
-        const trisPerMod = housingAnalysis.triangleCount + trayAnalysis.triangleCount + (handleAnalysis ? handleAnalysis.triangleCount : 0);
-        const totalW = isCompact ? (flushLocked ? spec.outerW * 2 : spec.outerW * 2 + 0.3) : (spec.outerGx * 2 * 42);
-        const totalD = isCompact ? spec.outerD : (spec.outerGy * 42);
-        const totalH = spec.H * 2 + spec.stackingRimH;
-        $('viewport-title').textContent = isCompact
-          ? tr(`Kompakt Apotekerbenk 2×2 (innv. ${spec.innerGx}×${spec.innerGy} pr. skuff)`, `Compact Apothecary 2×2 (inner ${spec.innerGx}×${spec.innerGy} per drawer)`)
-          : tr(`Apotekerbenk 2×2 (${spec.outerGx * 2}×${spec.outerGy} baseplate, ${spec.housingU * 2}U høy)`, `Apothecary 2×2 (${spec.outerGx * 2}×${spec.outerGy} baseplate, ${spec.housingU * 2}U tall)`);
-        $('stat-dims').textContent = `${totalW.toFixed(0)} × ${totalD.toFixed(0)} × ${totalH.toFixed(0)} mm`;
-        $('stat-filament').textContent = `~${setG} g PLA (4 mod.)`;
-        $('stat-time').textContent = `~${fmtTime(setMins)}`;
-        $('stat-mesh').textContent = `${fmtNum(trisPerMod * 4)} tri`;
         return;
       }
 
@@ -6052,6 +6394,7 @@ module place_dt(mode) {
       { key: 'bin', tab: $('tab-bin'), panel: $('panel-bin') },
       { key: 'baseplate', tab: $('tab-baseplate'), panel: $('panel-baseplate') },
       { key: 'planner', tab: $('tab-planner'), panel: $('panel-planner') },
+      { key: 'labels', tab: $('tab-labels'), panel: $('panel-labels') },
       { key: 'guide', tab: $('tab-guide'), panel: $('panel-guide') },
     ];
 
@@ -6088,15 +6431,30 @@ module place_dt(mode) {
           item.panel.removeAttribute('tabindex');
         }
       }
-      // Reset Z-slice when switching tab
-      $('slice-z').value = '100';
-      $('slice-z-label').textContent = tr('100% (Alt)', '100% (All)');
-      viewport.clipRatio = 1.0;
 
-      if (key === 'baseplate' || key === 'guide') refreshBaseplate(true);
-      else if (key === 'bin') refreshBin(true);
-      else if (key === 'drawer') refreshDrawer(true);
-      else if (key === 'planner') refreshPlanner(true);
+      const isLabels = key === 'labels';
+      $('viewport-column').classList.toggle('hidden', isLabels);
+      $('labels-preview-column').classList.toggle('hidden', !isLabels);
+
+      if (isLabels) {
+        if ($('lbl-preset').value === 'active-drawer') {
+          const d = getActiveDrawerLabelDims();
+          $('lbl-w').value = d.w;
+          $('lbl-h').value = d.h;
+        }
+        renderLabelEditorPreview();
+      } else {
+        viewport.resize();
+        // Reset Z-slice when switching 3D tab
+        $('slice-z').value = '100';
+        $('slice-z-label').textContent = tr('100% (Alt)', '100% (All)');
+        viewport.clipRatio = 1.0;
+
+        if (key === 'baseplate' || key === 'guide') refreshBaseplate(true);
+        else if (key === 'bin') refreshBin(true);
+        else if (key === 'drawer') refreshDrawer(true);
+        else if (key === 'planner') refreshPlanner(true);
+      }
       syncDetailsPopover();
       scheduleAutoSave();
     }
@@ -6235,7 +6593,7 @@ module place_dt(mode) {
     });
 
     // Apothecary Drawer inputs & exports
-    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on', 'drw-dt-back', 'drw-pull', 'drw-show-sample'].forEach(id => {
+    ['drw-igx', 'drw-igy', 'drw-binu', 'drw-bin-lip', 'drw-handle', 'drw-label-slot', 'drw-hsize', 'drw-mount', 'drw-wallstyle', 'drw-clear', 'drw-topgrid', 'drw-magnets', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on', 'drw-dt-back', 'drw-pull', 'drw-show-sample'].forEach(id => {
       $(id).addEventListener('input', () => refreshDrawer(false));
       $(id).addEventListener('change', () => refreshDrawer(false));
     });
@@ -6269,7 +6627,8 @@ module place_dt(mode) {
       const s = calculateDrawerCabinetSpec(p);
       const m = generateDrawerTray(p);
       const tag = s.cabinetMode === 'compact' ? `kompakt_${s.innerGx}x${s.innerGy}` : `${s.innerGx}x${s.innerGy}`;
-      downloadFile(`gridfinity_apoteker_skuff_${tag}_${s.handleStyle}_${s.mountStyle}.stl`, m.toBinarySTL('Gridfinity Apothecary Drawer'));
+      const lsTag = s.labelSlot && s.labelSlot.enabled ? `_etikett_${s.labelSlot.paperW}x${s.labelSlot.paperH}` : '';
+      downloadFile(`gridfinity_apoteker_skuff_${tag}_${s.handleStyle}${s.handleStyle === 'apothecary' ? '_' + s.mountStyle : lsTag}.stl`, m.toBinarySTL('Gridfinity Apothecary Drawer'));
     });
     $('btn-drw-handle-stl').addEventListener('click', () => {
       const p = state.currentDrawerParams;
@@ -6287,7 +6646,8 @@ module place_dt(mode) {
     $('btn-drw-tray-scad').addEventListener('click', () => {
       const p = state.currentDrawerParams;
       const s = calculateDrawerCabinetSpec(p);
-      downloadFile(`gridfinity_apoteker_skuff_${s.innerGx}x${s.innerGy}_${s.handleStyle}.scad`, generateDrawerTrayOpenSCAD(p), 'text/plain');
+      const lsTag = s.labelSlot && s.labelSlot.enabled ? `_etikett_${s.labelSlot.paperW}x${s.labelSlot.paperH}` : '';
+      downloadFile(`gridfinity_apoteker_skuff_${s.innerGx}x${s.innerGy}_${s.handleStyle}${lsTag}.scad`, generateDrawerTrayOpenSCAD(p), 'text/plain');
     });
     $('btn-drw-handle-scad').addEventListener('click', () => {
       const p = state.currentDrawerParams;
@@ -6447,6 +6807,7 @@ module place_dt(mode) {
       refreshBin(false, true);
       refreshDrawer(false);
       if (state.activeTab === 'planner') refreshPlanner(false);
+      if (state.activeTab === 'labels') renderLabelEditorPreview();
       syncDetailsPopover();
       if (!silent) {
         scheduleAutoSave();
@@ -6526,10 +6887,11 @@ module place_dt(mode) {
       'bp-preset', 'bp-drawer-w', 'bp-drawer-d', 'bp-drawer-h', 'bp-pad-mode', 'bp-cols', 'bp-rows', 'bp-mag-fit', 'bp-printer', 'bp-bed-w', 'bp-bed-d',
       'bin-gx', 'bin-gy', 'bin-hu', 'bin-divx', 'bin-divy', 'bin-eco-floor', 'bin-hopper-cut', 'bin-org-preset', 'bin-hcols', 'bin-hrows', 'bin-hdiam', 'bin-hdepth',
       'bin-rack-slots', 'bin-lid-style', 'bin-wall', 'bin-magnets', 'bin-mag-fit',
-      'drw-pull', 'drw-igx', 'drw-igy', 'drw-binu', 'drw-handle', 'drw-wallstyle', 'drw-hsize', 'drw-mount', 'drw-clear', 'drw-magnets',
+      'drw-pull', 'drw-igx', 'drw-igy', 'drw-binu', 'drw-handle', 'drw-label-slot', 'drw-wallstyle', 'drw-hsize', 'drw-mount', 'drw-clear', 'drw-magnets',
       'drw-dt-back',
+      'lbl-preset', 'lbl-w', 'lbl-h', 'lbl-lines', 'lbl-font', 'lbl-theme', 'lbl-scale',
     ];
-    const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on'];
+    const CONFIG_CHECKBOX_IDS = ['bp-screw-holes', 'bin-scoop', 'bin-label', 'bin-lip', 'bin-screws', 'drw-show-sample', 'drw-bin-lip', 'drw-topgrid', 'drw-screws', 'drw-dt-left-on', 'drw-dt-right-on', 'lbl-crop', 'lbl-border', 'lbl-bold'];
 
     const STORAGE_KEY = 'gridfinity_studio_autosave_v1';
     const AUTO_SAVE_IDS = new Set([...CONFIG_VALUE_IDS, ...CONFIG_CHECKBOX_IDS, 'cfg-name']);
@@ -6678,11 +7040,16 @@ module place_dt(mode) {
           }
         }
         if (ctrl.values && typeof ctrl.values === 'object') {
+          const legacyLabelMap = {
+            'drw-label-slot': { '9mm': 'small', '12mm': 'medium', '18mm': 'large' },
+            'lbl-preset': { '36x12': 'small', '54x12': 'medium', '54x18': 'large', '60x20': 'large' },
+          };
           for (const id of CONFIG_VALUE_IDS) {
             if (!(id in ctrl.values)) continue;
             const el = $(id);
             if (!el) continue;
-            const val = String(ctrl.values[id]);
+            const rawVal = String(ctrl.values[id]);
+            const val = (legacyLabelMap[id] && legacyLabelMap[id][rawVal]) || rawVal;
             if (el.tagName === 'SELECT') {
               if ([...el.options].some(opt => opt.value === val)) el.value = val;
             } else {
@@ -6749,7 +7116,7 @@ module place_dt(mode) {
         refreshBaseplate(false);
         refreshBin(false, true);
         refreshDrawer(false);
-        const validTabs = new Set(['baseplate', 'bin', 'drawer', 'planner', 'guide']);
+        const validTabs = new Set(['baseplate', 'bin', 'drawer', 'planner', 'labels', 'guide']);
         const nextTab = cfg.ui && validTabs.has(cfg.ui.activeTab) ? cfg.ui.activeTab : state.activeTab;
         selectTab(nextTab);
       } finally {
@@ -6926,6 +7293,335 @@ module place_dt(mode) {
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllPopovers(); });
     }
+
+    // ========================================================================
+    // 5. 1:1 A4 PAPER LABEL EDITOR & PRINT SHEET GENERATOR
+    // ========================================================================
+    const LABEL_THEMES = {
+      white:      { bg: '#ffffff', fg: '#14171c', sub: '#4b5563', border: '#9ca3af', double: false },
+      apothecary: { bg: '#f6f1e4', fg: '#2b2118', sub: '#5c4b3a', border: '#7a654e', double: true },
+      dark:       { bg: '#22252a', fg: '#f8fafc', sub: '#cbd5e1', border: '#525866', double: false },
+      sage:       { bg: '#6f7f67', fg: '#ffffff', sub: '#e6eee2', border: '#d9e3d4', double: false },
+    };
+    const LABEL_FONTS = {
+      sans:  'Inter, "Helvetica Neue", Arial, sans-serif',
+      mono:  '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+      serif: 'Georgia, "Times New Roman", serif',
+    };
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getActiveDrawerLabelDims() {
+      const p = state.currentDrawerParams || readDrawerConfig();
+      const s = calculateDrawerCabinetSpec(p);
+      if (s.handleStyle === 'notch' && s.labelSlot && s.labelSlot.enabled) {
+        const pDef = LABEL_SLOT_PRESETS[s.labelSlot.preset];
+        const sizeName = s.labelSlot.clamped
+          ? tr('Tilpasset skuff', 'Fitted drawer')
+          : (pDef ? tr(pDef.nameNb, pDef.nameEn) : '');
+        return { w: s.labelSlot.paperW, h: s.labelSlot.paperH, sizeName, presetKey: s.labelSlot.preset, source: 'slot' };
+      }
+      if (s.handleStyle === 'apothecary' && s.handleSpec) {
+        return {
+          w: +(s.handleSpec.windowW + 2.0).toFixed(1),
+          h: +(s.handleSpec.windowH + 2.0).toFixed(1),
+          sizeName: tr('Retro håndtak', 'Retro handle'),
+          presetKey: `handle-${s.handleSize}`,
+          source: 'handle',
+        };
+      }
+      const def = LABEL_SLOT_PRESETS.medium;
+      return { w: def.w, h: def.h, sizeName: tr(def.nameNb, def.nameEn), presetKey: 'medium', source: 'default' };
+    }
+
+    function readLabelEditorConfig() {
+      const preset = $('lbl-preset').value;
+      let w = 54, h = 12, sizeName = '', presetKey = preset;
+      if (preset === 'active-drawer') {
+        const d = getActiveDrawerLabelDims();
+        w = d.w; h = d.h; sizeName = d.sizeName; presetKey = d.presetKey;
+      } else if (LABEL_SLOT_PRESETS[preset]) {
+        const def = LABEL_SLOT_PRESETS[preset];
+        w = def.w; h = def.h; sizeName = tr(def.nameNb, def.nameEn); presetKey = def.key;
+      } else if (preset === 'custom') {
+        w = Math.max(10, Math.min(170, parseFloat($('lbl-w').value) || 54));
+        h = Math.max(6, Math.min(80, parseFloat($('lbl-h').value) || 12));
+        sizeName = tr('Egendefinert', 'Custom');
+      } else {
+        const parts = preset.split('x').map(Number);
+        if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) { w = parts[0]; h = parts[1]; }
+      }
+      const rawLines = ($('lbl-lines').value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const items = (rawLines.length ? rawLines : [tr('EKSEMPEL | Linje 2', 'SAMPLE | Line 2')]).map(line => {
+        const pipe = line.indexOf('|');
+        if (pipe >= 0) return { line1: line.slice(0, pipe).trim(), line2: line.slice(pipe + 1).trim() };
+        return { line1: line, line2: '' };
+      });
+      return {
+        preset, presetKey, sizeName, w, h, items,
+        font: $('lbl-font').value || 'sans',
+        theme: $('lbl-theme').value || 'white',
+        scalePct: Math.max(70, Math.min(130, parseInt($('lbl-scale').value, 10) || 100)),
+        showCrop: $('lbl-crop').checked,
+        showBorder: $('lbl-border').checked,
+        isBold: $('lbl-bold').checked,
+      };
+    }
+
+    function buildLabelSheetSVGs(cfg) {
+      const pageW = 210, pageH = 297, marginX = 12, marginTop = 12, marginBot = 12;
+      const headerH = 14;
+      const gap = cfg.showCrop ? 4.0 : 2.5;
+      const availW = pageW - 2 * marginX;
+      const availH = pageH - marginTop - headerH - marginBot;
+      const cols = Math.max(1, Math.floor((availW + gap) / (cfg.w + gap)));
+      const rows = Math.max(1, Math.floor((availH + gap) / (cfg.h + gap)));
+      const perPage = cols * rows;
+      const totalPages = Math.max(1, Math.ceil(cfg.items.length / perPage));
+      const th = LABEL_THEMES[cfg.theme] || LABEL_THEMES.white;
+      const fontFamily = LABEL_FONTS[cfg.font] || LABEL_FONTS.sans;
+      const scale = cfg.scalePct / 100;
+      const fmtMm = v => state.lang === 'en' ? String(v) : String(v).replace('.', ',');
+
+      const pages = [];
+      for (let pg = 0; pg < totalPages; pg++) {
+        const slice = cfg.items.slice(pg * perPage, (pg + 1) * perPage);
+        const parts = [];
+        parts.push(`<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" class="label-sheet-svg">`);
+        parts.push(`<rect x="0" y="0" width="210" height="297" fill="#ffffff"/>`);
+
+        // Top header + 50 mm 1:1 calibration ruler
+        const sizeLabel = cfg.sizeName ? ` · ${cfg.sizeName}` : '';
+        const titleTxt = escapeXml(
+          `Gridfinity Studio — ${tr('Merkelapper', 'Labels')}${sizeLabel} (${fmtMm(cfg.w)} × ${fmtMm(cfg.h)} mm)${totalPages > 1 ? ` · ${tr('Side', 'Page')} ${pg + 1}/${totalPages}` : ''}`
+        );
+        parts.push(`<text x="${marginX}" y="${marginTop + 3.5}" font-family="Inter, Arial, sans-serif" font-size="3.6" font-weight="700" fill="#14171c">${titleTxt}</text>`);
+        parts.push(`<text x="${marginX}" y="${marginTop + 7.5}" font-family="Inter, Arial, sans-serif" font-size="2.5" fill="#4b5563">${escapeXml(tr('Skriv ut i 100 % skala (ikke «Tilpass side»). Kontroller at linjalen til høyre måler eksakt 50 mm.', 'Print at 100% scale (disable "Fit to page"). Verify the ruler on the right measures exactly 50 mm.'))}</text>`);
+
+        // 50 mm calibration ruler on right
+        const rx0 = pageW - marginX - 50;
+        const ry = marginTop + 5.5;
+        parts.push(`<g stroke="#14171c" stroke-width="0.25" fill="#14171c" font-family="monospace" font-size="2.2">`);
+        parts.push(`<line x1="${rx0}" y1="${ry}" x2="${rx0 + 50}" y2="${ry}"/>`);
+        for (let mm = 0; mm <= 50; mm += 5) {
+          const tickH = mm % 10 === 0 ? 2.4 : 1.3;
+          parts.push(`<line x1="${rx0 + mm}" y1="${ry - tickH}" x2="${rx0 + mm}" y2="${ry}"/>`);
+          if (mm % 10 === 0) {
+            parts.push(`<text x="${rx0 + mm}" y="${ry + 2.8}" text-anchor="middle" stroke="none">${mm}</text>`);
+          }
+        }
+        parts.push(`<text x="${rx0 + 25}" y="${ry - 3.0}" text-anchor="middle" stroke="none" font-weight="700">${escapeXml(tr('50 mm kontrollmål', '50 mm scale check'))}</text>`);
+        parts.push(`</g>`);
+        parts.push(`<line x1="${marginX}" y1="${marginTop + headerH - 2.5}" x2="${pageW - marginX}" y2="${marginTop + headerH - 2.5}" stroke="#d1d5db" stroke-width="0.25"/>`);
+
+        const gridW = cols * cfg.w + (cols - 1) * gap;
+        const startX = +(marginX + (availW - gridW) / 2).toFixed(3);
+        const startY = marginTop + headerH + 1.5;
+
+        slice.forEach((item, idx) => {
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const x = +(startX + col * (cfg.w + gap)).toFixed(3);
+          const y = +(startY + row * (cfg.h + gap)).toFixed(3);
+          const cx = +(x + cfg.w / 2).toFixed(3);
+
+          // Crop marks just outside the label corners
+          if (cfg.showCrop) {
+            const cm = 1.8, off = 0.4;
+            parts.push(`<g stroke="#9ca3af" stroke-width="0.18">`);
+            // Top-left
+            parts.push(`<line x1="${x - off - cm}" y1="${y}" x2="${x - off}" y2="${y}"/><line x1="${x}" y1="${y - off - cm}" x2="${x}" y2="${y - off}"/>`);
+            // Top-right
+            parts.push(`<line x1="${x + cfg.w + off}" y1="${y}" x2="${x + cfg.w + off + cm}" y2="${y}"/><line x1="${x + cfg.w}" y1="${y - off - cm}" x2="${x + cfg.w}" y2="${y - off}"/>`);
+            // Bottom-left
+            parts.push(`<line x1="${x - off - cm}" y1="${y + cfg.h}" x2="${x - off}" y2="${y + cfg.h}"/><line x1="${x}" y1="${y + cfg.h + off}" x2="${x}" y2="${y + cfg.h + off + cm}"/>`);
+            // Bottom-right
+            parts.push(`<line x1="${x + cfg.w + off}" y1="${y + cfg.h}" x2="${x + cfg.w + off + cm}" y2="${y + cfg.h}"/><line x1="${x + cfg.w}" y1="${y + cfg.h + off}" x2="${x + cfg.w}" y2="${y + cfg.h + off + cm}"/>`);
+            parts.push(`</g>`);
+          }
+
+          // Label background & optional border
+          const strokeAttr = cfg.showBorder ? `stroke="${th.border}" stroke-width="0.28"` : 'stroke="#e5e7eb" stroke-width="0.15" stroke-dasharray="1 1"';
+          parts.push(`<rect x="${x}" y="${y}" width="${cfg.w}" height="${cfg.h}" fill="${th.bg}" ${strokeAttr}/>`);
+          if (cfg.showBorder && th.double && cfg.w >= 18 && cfg.h >= 8) {
+            const ins = Math.min(1.1, cfg.h * 0.11);
+            parts.push(`<rect x="${(x + ins).toFixed(3)}" y="${(y + ins).toFixed(3)}" width="${(cfg.w - 2 * ins).toFixed(3)}" height="${(cfg.h - 2 * ins).toFixed(3)}" fill="none" stroke="${th.border}" stroke-width="0.22"/>`);
+          }
+
+          // Text fitting (1-line or 2-line)
+          const padX = Math.max(2.2, Math.min(3.5, cfg.w * 0.08));
+          const maxTextW = Math.max(6, cfg.w - 2 * padX);
+          const fw = cfg.isBold ? '700' : '500';
+          const fitAttr = (txt, fs) => {
+            const estW = txt.length * fs * (cfg.font === 'mono' ? 0.62 : 0.56);
+            return estW > maxTextW ? ` textLength="${maxTextW.toFixed(2)}" lengthAdjust="spacingAndGlyphs"` : '';
+          };
+
+          if (item.line2) {
+            const fs1 = +(Math.max(2.4, Math.min(cfg.h * 0.37, 6.2)) * scale).toFixed(2);
+            const fs2 = +(Math.max(2.0, Math.min(cfg.h * 0.24, 4.0)) * scale).toFixed(2);
+            const y1 = +(y + cfg.h * 0.41 + fs1 * 0.32).toFixed(3);
+            const y2 = +(y + cfg.h * 0.75 + fs2 * 0.30).toFixed(3);
+            parts.push(`<text x="${cx}" y="${y1}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fs1}" font-weight="${fw}" fill="${th.fg}"${fitAttr(item.line1, fs1)}>${escapeXml(item.line1)}</text>`);
+            parts.push(`<text x="${cx}" y="${y2}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fs2}" font-weight="500" fill="${th.sub}"${fitAttr(item.line2, fs2)}>${escapeXml(item.line2)}</text>`);
+          } else {
+            const fs1 = +(Math.max(2.6, Math.min(cfg.h * 0.46, 7.6)) * scale).toFixed(2);
+            const y1 = +(y + cfg.h * 0.52 + fs1 * 0.34).toFixed(3);
+            parts.push(`<text x="${cx}" y="${y1}" text-anchor="middle" font-family="${escapeXml(fontFamily)}" font-size="${fs1}" font-weight="${fw}" fill="${th.fg}"${fitAttr(item.line1, fs1)}>${escapeXml(item.line1)}</text>`);
+          }
+        });
+
+        parts.push(`</svg>`);
+        pages.push(parts.join('\n'));
+      }
+
+      return { pages, cols, rows, perPage, totalPages };
+    }
+
+    function renderLabelEditorPreview() {
+      const cfg = readLabelEditorConfig();
+      const fmtMm = v => state.lang === 'en' ? String(v) : String(v).replace('.', ',');
+      const zoom = state.labelPreviewZoom || 100;
+      $('lbl-custom-dims').classList.toggle('hidden', cfg.preset !== 'custom');
+      $('lbl-custom-dims').classList.toggle('grid', cfg.preset === 'custom');
+      $('lbl-size-badge').textContent = cfg.sizeName
+        ? `${cfg.sizeName} · ${fmtMm(cfg.w)} × ${fmtMm(cfg.h)} mm`
+        : `${fmtMm(cfg.w)} × ${fmtMm(cfg.h)} mm`;
+      $('lbl-scale-val').textContent = `${cfg.scalePct}%`;
+      $('lbl-zoom-val').textContent = `${zoom}%`;
+
+      const { pages, cols, rows, totalPages } = buildLabelSheetSVGs(cfg);
+      $('lbl-sheet-meta').textContent = tr(
+        `${cfg.items.length} etiketter · ${cols}×${rows} pr. A4-side · ${totalPages} ${totalPages === 1 ? 'side' : 'sider'}`,
+        `${cfg.items.length} labels · ${cols}×${rows} per A4 sheet · ${totalPages} ${totalPages === 1 ? 'page' : 'pages'}`
+      );
+      const sheetPx = Math.round(780 * (zoom / 100));
+      const maxW = zoom <= 100 ? 'max-width: 100%;' : 'max-width: none;';
+      $('lbl-preview-box').innerHTML = pages.map(svg =>
+        `<div class="mx-auto bg-white rounded-md shadow-md border ui-border overflow-hidden" style="width: ${sheetPx}px; ${maxW}">${svg}</div>`
+      ).join('');
+    }
+
+    function openLabelEditorTab() {
+      selectTab('labels', true);
+    }
+
+    $('btn-open-label-editor').addEventListener('click', openLabelEditorTab);
+    $('btn-open-label-editor-handle').addEventListener('click', openLabelEditorTab);
+
+    $('btn-lbl-zoom-in').addEventListener('click', () => {
+      state.labelPreviewZoom = Math.min(180, (state.labelPreviewZoom || 100) + 15);
+      renderLabelEditorPreview();
+    });
+    $('btn-lbl-zoom-out').addEventListener('click', () => {
+      state.labelPreviewZoom = Math.max(60, (state.labelPreviewZoom || 100) - 15);
+      renderLabelEditorPreview();
+    });
+    $('btn-lbl-zoom-fit').addEventListener('click', () => {
+      state.labelPreviewZoom = 100;
+      renderLabelEditorPreview();
+    });
+
+    ['lbl-preset', 'lbl-w', 'lbl-h', 'lbl-lines', 'lbl-font', 'lbl-theme', 'lbl-scale', 'lbl-crop', 'lbl-border', 'lbl-bold'].forEach(id => {
+      $(id).addEventListener('input', () => {
+        renderLabelEditorPreview();
+        scheduleAutoSave();
+      });
+      $(id).addEventListener('change', () => {
+        if (id === 'lbl-preset' && $('lbl-preset').value !== 'custom') {
+          const cfg = readLabelEditorConfig();
+          $('lbl-w').value = cfg.w;
+          $('lbl-h').value = cfg.h;
+        }
+        renderLabelEditorPreview();
+        scheduleAutoSave();
+      });
+    });
+
+    function buildPrintableLabelHtml(cfg, pages) {
+      const fmtMm = v => state.lang === 'en' ? String(v) : String(v).replace('.', ',');
+      const title = escapeXml(`Gridfinity Studio — ${tr('Merkelapper', 'Labels')}${cfg.sizeName ? ' · ' + cfg.sizeName : ''} (${fmtMm(cfg.w)} × ${fmtMm(cfg.h)} mm)`);
+      const tip = escapeXml(tr('Velg 100 % skala (skru av «Tilpass side») og kontroller 50 mm linjalen.', 'Select 100% scale (disable "Fit to page") and check the 50 mm ruler.'));
+      const btnTxt = escapeXml(tr('Skriv ut A4 (1:1 mm)', 'Print A4 (1:1 mm)'));
+      return `<!DOCTYPE html>
+<html lang="${state.lang === 'en' ? 'en' : 'nb'}">
+<head>
+<meta charset="UTF-8">
+<title>${title}</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #e5e7eb; font-family: system-ui, -apple-system, sans-serif; }
+  .bar { max-width: 210mm; margin: 0 auto 14px; padding: 10px 14px; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.08); font-size: 13px; }
+  .bar button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 16px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.14); overflow: hidden; }
+  .page svg { width: 210mm; height: 297mm; display: block; }
+  @media print {
+    body { margin: 0; padding: 0; background: #fff; }
+    .bar { display: none !important; }
+    .page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+    .page:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <span><strong>${title}</strong> — ${tip}</span>
+    <button type="button" onclick="window.print()">${btnTxt}</button>
+  </div>
+  ${pages.map(svg => `<div class="page">${svg}</div>`).join('\n  ')}
+</body>
+</html>`;
+    }
+
+    $('btn-lbl-print').addEventListener('click', () => {
+      const cfg = readLabelEditorConfig();
+      const { pages } = buildLabelSheetSVGs(cfg);
+      $('print-label-sheet').innerHTML = pages.map(svg => `<div class="print-label-page">${svg}</div>`).join('');
+
+      let printTriggered = false;
+      const onBeforePrint = () => { printTriggered = true; };
+      window.addEventListener('beforeprint', onBeforePrint, { once: true });
+
+      setTimeout(() => {
+        const t0 = performance.now();
+        let printThrew = false;
+        try {
+          window.print();
+        } catch (_) {
+          printThrew = true;
+        }
+        const dt = performance.now() - t0;
+
+        setTimeout(() => {
+          window.removeEventListener('beforeprint', onBeforePrint);
+          if (printThrew || (!printTriggered && dt < 200)) {
+            const tag = cfg.presetKey ? `${cfg.presetKey}_` : '';
+            const filename = `gridfinity_utskrift_${tag}${cfg.w}x${cfg.h}mm_A4.html`;
+            downloadFile(filename, buildPrintableLabelHtml(cfg, pages), 'text/plain;charset=utf-8');
+            showToast(tr(
+              `Utskrift er blokkert i innebygd forhåndsvisning — lastet ned ${filename}. Åpne filen i nettleseren for 1:1 A4-utskrift.`,
+              `Direct print is blocked in embedded preview — downloaded ${filename}. Open it in your browser for 1:1 A4 printing.`
+            ), true);
+          }
+        }, 250);
+      }, 40);
+    });
+
+    $('btn-lbl-svg').addEventListener('click', () => {
+      const cfg = readLabelEditorConfig();
+      const { pages } = buildLabelSheetSVGs(cfg);
+      const tag = cfg.presetKey ? `${cfg.presetKey}_` : '';
+      const filename = `gridfinity_merkelapper_${tag}${cfg.w}x${cfg.h}mm_A4.svg`;
+      downloadFile(filename, pages[0], 'text/plain;charset=utf-8');
+    });
 
     // Initial boot: capture factory defaults, then silently restore from localStorage if saved
     factoryDefaultConfig = serializeStudioConfig({ forStorage: true });

@@ -22,13 +22,16 @@ En frittstående, null-avhengighets 3D CAD-generator i nettleseren for **Gridfin
    - **Solid blokk**
 
 3. **Skuffemoduler (Apotekerbenk)**
-   - 3 støttefrie 3D-printbare deler: **kabinett** (*Maks plass*-kompaktmodus eller Gridfinity-ytremål), **uttrekksskuff** med innebygd Gridfinity-baseplate i bunnen, og **separat retro skallhåndtak** med etikettramme (35×15 / 28×12 / 22×10 mm).
-   - Live uttrekksglidebryter og 2×2 Apotekerbenk-visning.
+   - Støttefrie 3D-printbare deler: **kabinett** (*Maks plass*-kompaktmodus eller Gridfinity-ytremål), **uttrekksskuff** med innebygd Gridfinity-baseplate i bunnen, samt valg mellom **innfelt utsparring** (med valgfritt 45° støttefritt **innstikkspor for papiretikett** i **Liten (S)**, **Medium (M)** eller **Stor (L)**) eller **separat retro skallhåndtak** med etikettramme (35×15 / 28×12 / 22×10 mm).
+   - Live uttrekksglidebryter og svalehale-lås (`Venstre (spor)`, `Høyre (tapp)` og valgfri bakside) for sammenkobling av kabinetter.
 
 4. **Skuffeplanlegger (2D + 3D + BOM)**
    - Plasser bokser og skuffemoduler på et interaktivt 2D-kart med full 3D-forhåndsvisning, filament-/tidsestimat og individuell STL-eksport per del.
 
-5. **Farger, temaer, språk & oppsett**
+5. **Merkelapper (1:1 A4-editor i full skjerm)**
+   - Egen fane (`5. Merkelapper`) med stor A4-forhåndsvisning, zoom, automatisk synk mot papirmålet for aktiv skuff, 50 mm kalibreringslinjal, klippelinjer, apoteker-temaer, direkte 1:1 A4-utskrift og `.SVG`-eksport.
+
+6. **Farger, temaer, språk & oppsett**
    - Egen fargevelger per komponent + metallisk shader for håndtak (*Gull*, *Krom*, *Antikk bronse*, *Messing*, *Kobber*, *Børstet stål*, *Matt sort*) og ferdige temaer.
    - **Lys / Mørk modus** og **Norsk (`NO`) / Engelsk (`EN`)** språkvelger.
    - **Import/Eksport (`.JSON`)** for å lagre og gjenopprette komplette design.
